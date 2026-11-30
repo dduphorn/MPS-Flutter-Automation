@@ -698,7 +698,11 @@ public class IOS_Common_Flutter
       	clsCommonMobile.ClickPermissionAlertButton(objDictionary, iosDriver, "Allow");
       	try {Thread.sleep(3000);}catch (Exception e) {}
       	clsCommonMobile.ClickPermissionAlertButton(objDictionary, iosDriver, "Allow While Using App");
+      	//No Internet Connection
+      	clsCommonMobile.VerificationPointText(objDictionary, iosDriver, "Log in", "No Internet Connection", 1, "Exists", "");
+      	clsCommonMobile.ClickButton(objDictionary, iosDriver, "Log in", "Ok",1);
 		try { clsCommonMobile.SENTRYMOBILE_RestoreDeviceNetworkAndPower(objDictionary); } catch (Exception e) { Reporter.log("Restore network/power before quit failed: " + e.getMessage()); }
+		clsCommonMobile.ClickButton(objDictionary, iosDriver, "Log in", "Log in",1);
 		clsCommonMobile.SENTRYMOBILE_PurchaseMeterTimeParkThenPay(objDictionary, iosDriver, strFreeTimeFirstPayment,strMeterIncrementTime,"True","False");
       	iosDriver.quit();
       	try {Thread.sleep(2000);}catch (Exception e) {}
@@ -9195,8 +9199,8 @@ public class IOS_Common_Flutter
 		//Populate Spot
 		clsCommonMobile.SENTRYMOBILE_Populate_MeterPayment_SelectSpot(objDictionary,iosDriver,"1");
 		clsCommonMobile.SENTRYMOBILE_AddOrSelectLicensePlate(objDictionary, iosDriver, strLicensePlateNumber, strLicensePlateState);
-		//clsCommonMobile.GlobalWait(objDictionary, iosDriver, "Parking Sessions", "{TextFieldExists} Choose Parking Duration~mins", 20);
-     	clsCommonMobile.ClickButton(objDictionary, iosDriver, "Choose Parking Duration", "Proceed", 1);
+		try {Thread.sleep(2000);}catch (Exception e) {}
+		clsCommonMobile.ClickButton(objDictionary, iosDriver, "Choose Parking Duration", "Proceed", 1);
      	//Validate First Payment Dialog
      	String strMeterNextRateCost = clsMeter.GetMeterNextRateCost(objDictionary);
      	double dblMeterNextRateCost = Double.parseDouble(strMeterNextRateCost) / 100;
@@ -9375,7 +9379,7 @@ public class IOS_Common_Flutter
 //     	intInitialGracePeriod = intInitialGracePeriod-60;
 //		//Wait for Meter to Violate
 //		clsMeter.METER_MeterWaitWithMessage(objDictionary,intInitialGracePeriod, "Waiting for grace period violation-Spot");
-     	try {Thread.sleep(1500);}catch (Exception e) {}
+     	try {Thread.sleep(2000);}catch (Exception e) {}
      	clsCommonMobile.ClickButton(objDictionary, iosDriver, "Choose Parking Duration", "Proceed", 1);
      	//Validate First Payment Dialog
      	String strMeterNextRateCost = clsMeter.GetMeterNextRateCost(objDictionary);
@@ -9622,6 +9626,163 @@ public class IOS_Common_Flutter
 	        System.out.println("Failed to set GPS coordinates: " + e.getMessage());
 	        e.printStackTrace();
 	    }
+	}
+
+	//Checks whether the iOS test device can actually reach the internet without Wi-Fi (call AFTER SetMobileDriver has turned Wi-Fi off).
+	//1. Override: objDictionary strIOSCellularService = True/False (put it in the test) skips all checks.
+	//2. Fast precheck (read-only): ideviceinfo -u <strIOSUdid> -k SIMStatus. No SIM ready = no service, Safari probe is skipped.
+	//3. Real check: opens http://captive.apple.com in Safari (mobile: deepLink), waits for 'Success' vs Safari's not-connected page,
+	//   then terminates Safari and re-activates the app under test. Unknown/timeout is treated as NO service.
+	//Stores the result in objDictionary strIOSHasInternet (True/False) and details in strIOSSIMStatus / strIOSConnectivityProbe.
+	public boolean SENTRYMOBILE_DeviceHasCellularService(Map<String, String> objDictionary, IOSDriver iosDriver)
+	{
+		boolean blnHasService = false;
+		String strOverride = objDictionary.get("strIOSCellularService");
+		if(strOverride != null && (strOverride.equalsIgnoreCase("True") || strOverride.equalsIgnoreCase("False")))
+		{
+			blnHasService = strOverride.equalsIgnoreCase("True");
+			objDictionary.put("strIOSConnectivityProbe", "override strIOSCellularService=" + strOverride);
+			System.out.println("SENTRYMOBILE_DeviceHasCellularService: using override strIOSCellularService=" + strOverride);
+			Reporter.log("Cellular service check: using override strIOSCellularService=" + strOverride);
+			objDictionary.put("strIOSHasInternet", blnHasService ? "True" : "False");
+			return blnHasService;
+		}
+		String strIOSUdid = objDictionary.get("strIOSUdid"); if(strIOSUdid == null){strIOSUdid = "";}
+		String strSIMStatus = iosGetSIMStatus(strIOSUdid);
+		objDictionary.put("strIOSSIMStatus", strSIMStatus);
+		boolean blnSIMReady = strSIMStatus.contains("kCTSIMSupportSIMStatusReady");
+		boolean blnSIMNotInserted = strSIMStatus.contains("NotInserted") || strSIMStatus.contains("kCTSIMSupportSIMStatusNotReady");
+		String strProbe;
+		if(blnSIMNotInserted || (!blnSIMReady && strSIMStatus.startsWith("kCTSIMSupport")))
+		{
+			strProbe = "skipped Safari - SIM not ready";
+		}
+		else
+		{
+			//SIM ready, or ideviceinfo unavailable (unknown) - do the real Safari check
+			strProbe = iosSafariConnectivityProbe(iosDriver);
+			blnHasService = strProbe.startsWith("CONNECTED");
+		}
+		objDictionary.put("strIOSConnectivityProbe", strProbe);
+		objDictionary.put("strIOSHasInternet", blnHasService ? "True" : "False");
+		System.out.println("[" + strIOSUdid + "] SENTRYMOBILE_DeviceHasCellularService: SIMStatus='" + strSIMStatus + "' Probe='" + strProbe + "' -> HasService=" + blnHasService);
+		Reporter.log("Cellular service check [" + strIOSUdid + "]: SIMStatus='" + strSIMStatus + "', Safari probe='" + strProbe + "' -> " + (blnHasService ? "has internet" : "NO internet (unknown is treated as no internet)"));
+		return blnHasService;
+	}
+
+	//Returns the snackbar text expected after tapping Sign up with Wi-Fi off. Uses the stored strIOSHasInternet result
+	//from an earlier SENTRYMOBILE_DeviceHasCellularService call; runs the check now if it has not been run.
+	public String SENTRYMOBILE_GetExpectedRegisterSnackbarText(Map<String, String> objDictionary, IOSDriver iosDriver)
+	{
+		String strHasInternet = objDictionary.get("strIOSHasInternet");
+		boolean blnHasService;
+		if(strHasInternet != null && (strHasInternet.equals("True") || strHasInternet.equals("False"))) {blnHasService = strHasInternet.equals("True");}
+		else {blnHasService = SENTRYMOBILE_DeviceHasCellularService(objDictionary, iosDriver);}
+		String strExpectedSnackbarText = blnHasService ? "Registered Successfully" : "No Internet Connection";
+		objDictionary.put("strExpectedSnackbarText", strExpectedSnackbarText);
+		System.out.println("Expected Sign up snackbar text: " + strExpectedSnackbarText);
+		return strExpectedSnackbarText;
+	}
+
+	//Read-only ideviceinfo SIMStatus query. Absolute paths because Eclipse-launched JVMs may not have Homebrew on PATH.
+	private String iosGetSIMStatus(String strIOSUdid)
+	{
+		String strIdeviceinfoPath = "";
+		String[] arrPaths = {"/opt/homebrew/bin/ideviceinfo", "/usr/local/bin/ideviceinfo"};
+		for (String strPath : arrPaths)
+		{
+			if (new File(strPath).canExecute()) {strIdeviceinfoPath = strPath; break;}
+		}
+		if(strIdeviceinfoPath.equals("")) {return "UNKNOWN: ideviceinfo not found (/opt/homebrew/bin, /usr/local/bin) - run: brew install libimobiledevice";}
+		if(strIOSUdid.equals("")) {return "UNKNOWN: strIOSUdid is empty";}
+		try
+		{
+			Process objProcess = new ProcessBuilder(strIdeviceinfoPath, "-u", strIOSUdid, "-k", "SIMStatus").redirectErrorStream(true).start();
+			if(!objProcess.waitFor(15, java.util.concurrent.TimeUnit.SECONDS))
+			{
+				objProcess.destroyForcibly();
+				return "UNKNOWN: ideviceinfo timed out after 15 seconds";
+			}
+			String strOut = new String(objProcess.getInputStream().readAllBytes(), StandardCharsets.UTF_8).trim();
+			if(objProcess.exitValue() != 0) {return "UNKNOWN: ideviceinfo exit " + objProcess.exitValue() + ": " + strOut;}
+			return strOut;
+		}
+		catch (Exception e) {return "UNKNOWN: ideviceinfo failed: " + e.getMessage();}
+	}
+
+	//Opens captive.apple.com in Safari and reports CONNECTED / NOT CONNECTED / UNKNOWN, then returns to the app under test.
+	private String iosSafariConnectivityProbe(IOSDriver iosDriver)
+	{
+		final String strSafari = "com.apple.mobilesafari";
+		if(iosDriver == null) {return "UNKNOWN: no iOS driver";}
+		String strResult = "UNKNOWN: timed out waiting for Safari";
+		Object objPreviousActiveApp = null;
+		try {objPreviousActiveApp = iosDriver.getSettings().get("defaultActiveApplication");} catch (Exception e) {}
+		try
+		{
+			//Give cellular a moment to take over after Wi-Fi was turned off
+			try {Thread.sleep(2000);}catch (Exception e) {}
+			//Unique query string so Safari can't show a cached page
+			String strUrl = "http://captive.apple.com/hotspot-detect.html?mps=" + System.currentTimeMillis();
+			try {iosDriver.setSetting("defaultActiveApplication", strSafari);} catch (Exception e) {}
+			Map<String, Object> args = new HashMap<>();
+			args.put("url", strUrl);
+			args.put("bundleId", strSafari);
+			iosDriver.executeScript("mobile: deepLink", args);
+			Reporter.log("Connectivity probe: opened " + strUrl + " in Safari");
+			try {Thread.sleep(3000);}catch (Exception e) {}//let the previous tab content get replaced
+			By byNotConnected = AppiumBy.iOSNsPredicateString(
+					"label CONTAINS[c] 'not connected to the internet' OR name CONTAINS[c] 'not connected to the internet'"
+					+ " OR label CONTAINS[c] 'Couldn' OR label CONTAINS[c] 'cannot open the page'"
+					+ " OR label CONTAINS[c] 'Cellular Data is Turned Off' OR label CONTAINS[c] 'network connection was lost'");
+			By bySuccess = AppiumBy.iOSNsPredicateString("type == 'XCUIElementTypeStaticText' AND (label == 'Success' OR name == 'Success' OR value == 'Success')");
+			int intSuccessHits = 0;
+			long lngEnd = System.currentTimeMillis() + 15000;
+			while (System.currentTimeMillis() < lngEnd)
+			{
+				List<WebElement> lstNotConnected = iosDriver.findElements(byNotConnected);
+				if(!lstNotConnected.isEmpty())
+				{
+					String strLabel = "";
+					try {strLabel = lstNotConnected.get(0).getAttribute("label");} catch (Exception e) {}
+					strResult = "NOT CONNECTED: Safari showed '" + strLabel + "'";
+					intSuccessHits = 0;
+					break;
+				}
+				if(!iosDriver.findElements(bySuccess).isEmpty())
+				{
+					intSuccessHits++;
+					if(intSuccessHits >= 2) {strResult = "CONNECTED: captive.apple.com returned Success"; break;}
+				}
+				else {intSuccessHits = 0;}
+				try {Thread.sleep(1000);}catch (Exception e) {}
+			}
+		}
+		catch (Exception e) {strResult = "UNKNOWN: Safari probe failed: " + e.getMessage();}
+		finally
+		{
+			try {iosDriver.terminateApp(strSafari);}
+			catch (Exception e)
+			{
+				try {Map<String, Object> args = new HashMap<>(); args.put("bundleId", strSafari); iosDriver.executeScript("mobile: terminateApp", args);}
+				catch (Exception e2) {Reporter.log("terminateApp(" + strSafari + ") failed: " + e2.getMessage());}
+			}
+			try
+			{
+				String strRestore = (objPreviousActiveApp != null && !String.valueOf(objPreviousActiveApp).isBlank()
+						&& !strSafari.equals(String.valueOf(objPreviousActiveApp))
+						&& !"com.apple.springboard".equals(String.valueOf(objPreviousActiveApp)))
+						? String.valueOf(objPreviousActiveApp) : "auto";
+				iosDriver.setSetting("defaultActiveApplication", strRestore);
+			} catch (Exception e) {Reporter.log("Failed to restore defaultActiveApplication after Safari: " + e.getMessage());}
+			try {iosDriver.activateApp(iosSessionAppBundle);}
+			catch (Exception e) {Reporter.log("activateApp(" + iosSessionAppBundle + ") after Safari probe failed: " + e.getMessage());}
+			try {Thread.sleep(1500);}catch (Exception e) {}
+			Integer intState = iosQueryAppState(iosDriver);
+			Reporter.log("After Safari probe: " + iosSessionAppBundle + " queryAppState=" + intState + (intState != null && intState == 4 ? " (foreground)" : " (NOT foreground)"));
+		}
+		Reporter.log("Connectivity probe result: " + strResult);
+		return strResult;
 	}
 
   	public String simulatorAppName()
@@ -12668,29 +12829,29 @@ public class IOS_Common_Flutter
 			case "Account":
 				switch (strTextName)
 				{
-				case "Enrolled on":
-				    try {
-				        LocalDate enrollmentDate = LocalDate.now();
-				        String expectedDate = enrollmentDate.format(DateTimeFormatter.ofPattern("MM/dd/yyyy"));
-				        // Scroll the element into view on iOS
-				        Map<String, Object> scrollParams = new HashMap<>();
-				        scrollParams.put("direction", "down");
-				        scrollParams.put("predicateString", "name CONTAINS 'Enrolled on:'");
-				        iosDriver.executeScript("mobile: scroll", scrollParams);
-				        WebDriverWait wait = new WebDriverWait(iosDriver, Duration.ofSeconds(15));
-				        // iOS locator (predicate is preferred; XPath also works)
-				        By locator = AppiumBy.iOSNsPredicateString("name CONTAINS 'Enrolled on:'");
-				        WebElement enrolledElement = wait.until(
-				                ExpectedConditions.visibilityOfElementLocated(locator)
-				        );
-				        // Read the text (name / label / value are identical on this element)
-				        String text = enrolledElement.getAttribute("name");
-				        if (text != null && text.contains(expectedDate)) {
-				            return enrolledElement;
-				        }
-				        return null;
-				    } 
-				    catch (Exception e) {return null;}
+					case "Enrolled on":
+					    try {
+					        LocalDate enrollmentDate = LocalDate.now();
+					        String expectedDate = enrollmentDate.format(DateTimeFormatter.ofPattern("MM/dd/yyyy"));
+					        // Scroll the element into view on iOS
+					        Map<String, Object> scrollParams = new HashMap<>();
+					        scrollParams.put("direction", "down");
+					        scrollParams.put("predicateString", "name CONTAINS 'Enrolled on:'");
+					        iosDriver.executeScript("mobile: scroll", scrollParams);
+					        WebDriverWait wait = new WebDriverWait(iosDriver, Duration.ofSeconds(15));
+					        // iOS locator (predicate is preferred; XPath also works)
+					        By locator = AppiumBy.iOSNsPredicateString("name CONTAINS 'Enrolled on:'");
+					        WebElement enrolledElement = wait.until(
+					                ExpectedConditions.visibilityOfElementLocated(locator)
+					        );
+					        // Read the text (name / label / value are identical on this element)
+					        String text = enrolledElement.getAttribute("name");
+					        if (text != null && text.contains(expectedDate)) {
+					            return enrolledElement;
+					        }
+					        return null;
+					    } 
+					    catch (Exception e) {return null;}
 					default:
 						try {return iosDriver.findElement(By.xpath("//*[@text='"+strTextName+"']"));}catch(Exception e) {return null;}
 				}

@@ -8623,7 +8623,7 @@ public class IOS_ParkingSessions
 		      	if (strFirstPayment != null)
 		      	{
 		      		String strRow3Column3 = clsCommonWeb.StoreTableValue(objDictionary,  driver, "Parking Session", "Parking Session History", 1, "strRow3Column3", "3", "3");
-			  		if(strRow3Column3.equals("Parkede"))
+			  		if(strRow3Column3.equals("Parked"))
 			  		{
 			  			clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "3","3", "CellValue", "Parked");
 			  			clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "4","3", "CellValue", "Virt Payment #2");

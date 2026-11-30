@@ -11107,6 +11107,176 @@ public class Meter
 		return "False";
 	}
 	//*******************************************************************************************************************************************************************************************
+	//Meter Log Watch: start following the meter log BEFORE a trigger, then wait for values with a real deadline (used by METER_InsertCardPayNoSpot)
+	//*******************************************************************************************************************************************************************************************
+	static final class MeterLogWatch
+	{
+		Process proc = null;
+		java.util.concurrent.BlockingQueue<String> objQueue = new java.util.concurrent.LinkedBlockingQueue<String>();
+		java.util.ArrayDeque<String> arrTail = new java.util.ArrayDeque<String>();
+		String strHost = "";
+		String strMeterUser = "";
+		String strRemoteCommand = "";
+		String strErrorRows = "";
+	}
+	String METER_GetSshpassPath()
+	{
+		//Eclipse may not have homebrew on its PATH, so check the known install locations first
+		String[] arrPaths = {"/opt/homebrew/bin/sshpass","/usr/local/bin/sshpass"};
+		for (String strPath : arrPaths) {if(new File(strPath).canExecute()){return strPath;}}
+		return "sshpass";
+	}
+	void METER_AddLogWatchTailLine(MeterLogWatch objWatch,String s)
+	{
+		objWatch.arrTail.addLast(s);
+		if(objWatch.arrTail.size() > 30){objWatch.arrTail.removeFirst();}
+	}
+	String METER_GetLogWatchDetails(MeterLogWatch objWatch,String strRegex,long lngElapsedMillis,String strNote)
+	{
+		String strDetails = " | Pattern ("+strRegex+") User ("+objWatch.strMeterUser+") Host ("+objWatch.strHost+") Elapsed ("+lngElapsedMillis+") ms";
+		if(!strNote.equals("")){strDetails = strDetails+" Note ("+strNote+")";}
+		strDetails = strDetails+" Remote Command ("+objWatch.strRemoteCommand+")";
+		if(!objWatch.strErrorRows.equals("")){strDetails = strDetails+"\nERROR rows:"+objWatch.strErrorRows;}
+		strDetails = strDetails+"\nLast ("+objWatch.arrTail.size()+") meter log lines:\n"+String.join("\n", objWatch.arrTail);
+		return strDetails;
+	}
+	public MeterLogWatch METER_StartMeterLogWatch(Map<String, String> objDictionary,String strHost,String strHostType)
+	{
+		String strMethodName = new Object(){}.getClass().getEnclosingMethod().getName();
+		MeterLogWatch objWatch = new MeterLogWatch();
+		String strLocalHost = objDictionary.get("strHost");
+		String strMeterUser = "";
+		//Same user selection as METER_ScanMeterLogsUntilValueAppearsOrTimeOutReached, with the numbered remote user key when it exists
+		if(strHost.equals(strLocalHost)){strMeterUser = objDictionary.get("strMeterUser");}
+		else
+		{
+			strMeterUser = objDictionary.get("strRemoteUser"+strHostType.substring(strHostType.length()-1));
+			if(strMeterUser == null){strMeterUser = objDictionary.get("strRemoteUser");}
+		}
+		if(strMeterUser == null){strMeterUser = "";}
+		//Same log as METER_ScanMeterLogsUntilValueAppearsOrTimeOutReached: root tails Xsession.log, otherwise journalctl for sentry.service
+		//Only new lines (-n 0) so rows from earlier payments can't match. The echo tells us the follower is connected before the trigger.
+		String strReadyMarker = "AUTOMATION_LOG_WATCH_READY";
+		String strFollowCommand = "";
+		if(strMeterUser.equals("root")){strFollowCommand = "exec /usr/bin/tail -n 0 -F /var/log/Xsession.log";}
+		else{strFollowCommand = "exec /bin/journalctl -t sentry.service -f -o cat -n 0";}
+		objWatch.strHost = strHost;
+		objWatch.strMeterUser = strMeterUser;
+		objWatch.strRemoteCommand = "echo "+strReadyMarker+"; "+strFollowCommand;
+		long lngStart = System.currentTimeMillis();
+		try
+		{
+			ProcessBuilder pb = new ProcessBuilder(METER_GetSshpassPath(),"-e","ssh",strMeterUser+"@"+strHost,objWatch.strRemoteCommand);
+			pb.environment().put("SSHPASS", objDictionary.get("strUniquePassword"));
+			pb.redirectErrorStream(true);
+			objWatch.proc = pb.start();
+			final Process procWatch = objWatch.proc;
+			final java.util.concurrent.BlockingQueue<String> objQueue = objWatch.objQueue;
+			Thread objReaderThread = new Thread(() -> {
+				try (BufferedReader objReader = new BufferedReader(new InputStreamReader(procWatch.getInputStream())))
+				{String s; while((s = objReader.readLine()) != null){objQueue.add(s);}}
+				catch (Exception e) {}
+			}, "MeterLogWatch-"+strHost);
+			objReaderThread.setDaemon(true);
+			objReaderThread.start();
+			//Wait until the follower is connected
+			boolean blnReady = false;
+			long lngReadyDeadline = lngStart + 20000;
+			while (System.currentTimeMillis() < lngReadyDeadline)
+			{
+				String s = objQueue.poll(250, TimeUnit.MILLISECONDS);
+				if(s == null){if(!procWatch.isAlive() && objQueue.isEmpty()){break;} continue;}
+				if(s.contains(strReadyMarker)){blnReady = true;break;}
+				METER_AddLogWatchTailLine(objWatch, s);
+			}
+			if(blnReady)
+			{
+				Reporter.log("Meter log watch started on ("+strMeterUser+"@"+strHost+") in ("+(System.currentTimeMillis()-lngStart)+") ms");
+				System.out.println("Meter log watch started on ("+strMeterUser+"@"+strHost+") in ("+(System.currentTimeMillis()-lngStart)+") ms");
+			}
+			else
+			{
+				String strNote = procWatch.isAlive() ? "no ready marker after 20 seconds" : "ssh exited with code ("+procWatch.exitValue()+")";
+				String strDetails = METER_GetLogWatchDetails(objWatch, strReadyMarker, System.currentTimeMillis()-lngStart, strNote);
+				METER_StopMeterLogWatch(objWatch);
+				System.out.println("Unable to start following the meter logs"+strDetails);
+				UpdateErrorMessageWithPivotalData(objDictionary,null,"Unable to start following the meter logs on host ("+strHost+")-"+strMethodName+strDetails);
+			}
+		}
+		catch (InterruptedException e)
+		{
+			Thread.currentThread().interrupt();
+			METER_StopMeterLogWatch(objWatch);
+			UpdateErrorMessageWithPivotalData(objDictionary,null,e+"-"+strMethodName);
+		}
+		catch (Exception e)
+		{
+			METER_StopMeterLogWatch(objWatch);
+			UpdateErrorMessageWithPivotalData(objDictionary,null,e+"-"+strMethodName);
+		}
+		return objWatch;
+	}
+	public String METER_WaitForMeterLogValue(Map<String, String> objDictionary,MeterLogWatch objWatch,String strRegex,String strLegacyValue,int intWaitSeconds)
+	{
+		String strMethodName = new Object(){}.getClass().getEnclosingMethod().getName();
+		long lngWaitStart = System.currentTimeMillis();
+		long lngDeadline = lngWaitStart + (intWaitSeconds * 1000L);
+		Pattern objPattern = Pattern.compile(strRegex);
+		String strNote = "";
+		objDictionary.remove("strLastMeterLogMatch");
+		Reporter.log("Waiting up to ("+intWaitSeconds+") seconds for ("+strLegacyValue+") in the meter logs on host ("+objWatch.strHost+")");
+		System.out.println("Waiting up to ("+intWaitSeconds+") seconds for ("+strLegacyValue+") in the meter logs on host ("+objWatch.strHost+")");
+		try
+		{
+			while (System.currentTimeMillis() < lngDeadline)
+			{
+				String s = objWatch.objQueue.poll(500, TimeUnit.MILLISECONDS);
+				if(s == null)
+				{
+					if(objWatch.proc == null || (!objWatch.proc.isAlive() && objWatch.objQueue.isEmpty()))
+					{
+						strNote = (objWatch.proc == null) ? "log follower was never started" : "ssh log follower exited with code ("+objWatch.proc.exitValue()+")";
+						break;
+					}
+					continue;
+				}
+				System.out.println("Expected Value: "+strLegacyValue+" Row Values "+s);
+				METER_AddLogWatchTailLine(objWatch, s);
+				if(s.contains("ERROR")){objWatch.strErrorRows = objWatch.strErrorRows+"\n"+s;}
+				if(s.contains("Timers cannot be started from another thread ")){UpdateErrorMessageWithPivotalData(objDictionary, null,"Mark needs log and pivotal when this error occurs: +"+s+"_"+strMethodName);}
+				if(s.contains("Bad file descriptor")){UpdateErrorMessageWithPivotalData(objDictionary, null,s+"_"+strMethodName);}
+				if(objPattern.matcher(s).find())
+				{
+					long lngElapsed = System.currentTimeMillis() - lngWaitStart;
+					objDictionary.put("strLastMeterLogMatch", s);
+					Reporter.log("<font color='orange'>Matched ("+strLegacyValue+") in the meter logs after ("+lngElapsed+") Milliseconds: "+s+"</font>");
+					System.out.println("Matched ("+strLegacyValue+") in the meter logs after ("+lngElapsed+") Milliseconds: "+s);
+					return "True";
+				}
+			}
+		}
+		catch (InterruptedException e)
+		{
+			Thread.currentThread().interrupt();
+			strNote = "interrupted";
+		}
+		String strDetails = METER_GetLogWatchDetails(objWatch, strRegex, System.currentTimeMillis()-lngWaitStart, strNote);
+		System.out.println("Failed: Value ("+strLegacyValue+") did not appear in the logs"+strDetails);
+		Reporter.log("<font color=' Brown'>"+("Failed: Value ("+strLegacyValue+") did not appear in the logs"+strDetails).replace("<","&lt;").replace(">","&gt;").replace("\n","<br>")+"</font>");
+		//Keep the original message prefix and method name so the existing Pivotal known-bug patterns still match
+		UpdateErrorMessageWithPivotalData(objDictionary,null,"Failed: Value ("+strLegacyValue+") did not appear in the logs after ("+intWaitSeconds+") Seconds on host ("+objWatch.strHost+")-METER_ScanMeterLogsUntilValueAppearsOrTimeOutReached"+strDetails);
+		return "False";
+	}
+	public void METER_StopMeterLogWatch(MeterLogWatch objWatch)
+	{
+		if(objWatch == null || objWatch.proc == null){return;}
+		//Kill ssh (child of sshpass) first, then sshpass, so nothing keeps the meter connection open
+		try {objWatch.proc.descendants().forEach(ProcessHandle::destroyForcibly);} catch (Exception e) {}
+		objWatch.proc.destroyForcibly();
+		try {objWatch.proc.waitFor(5, TimeUnit.SECONDS);} catch (InterruptedException e) {Thread.currentThread().interrupt();}
+		System.out.println("Meter log watch stopped on ("+objWatch.strMeterUser+"@"+objWatch.strHost+") alive ("+objWatch.proc.isAlive()+")");
+	}
+	//*******************************************************************************************************************************************************************************************
 	//Conditional Meter Scan
 	//*******************************************************************************************************************************************************************************************
 	public String METER_ConditionalScanMeterLogs(Map<String, String> objDictionary,Session sessionMeter, String strHost, String strContainsValue, int intWaitSeconds, String strActionName, String strSpotNumber, String strHostType)
@@ -13241,12 +13411,36 @@ public class Meter
 			clsMeter.METER_ExecutePythonScriptAgainstMeter(objDictionary,strLocalHost,"testauto_handicap_session_spot_1.sh");
 	  		try {Thread.sleep(4000);}catch (Exception e) {}
 		}
-  		if(strForcedMulti.equals("false"))
-		{clsMeter.METER_ExecutePythonScriptAgainstMeter(objDictionary,strLocalHost, "testauto_card_pay_spot_"+strSpotNumber+".py");}
-		else
-		{clsMeter.METER_ExecutePythonScriptAgainstMeter(objDictionary,strLocalHost, "testauto_card_pay_no_spot.sh");}
-  		//Calculate Time between Card Swipe and Credit Card Approval
- 		clsMeter.METER_ScanMeterLogsUntilValueAppearsOrTimeOutReached(objDictionary,strLocalHost, "on_message_pass()", 90,"Card Response "+strHostType+" Space", strSpotNumber, strHostType);
+  		//Start following the meter logs BEFORE the card payment is triggered, so the response can't be missed or matched from an earlier payment
+  		MeterLogWatch objLogWatch = clsMeter.METER_StartMeterLogWatch(objDictionary,strLocalHost,strHostType);
+  		try
+  		{
+	  		if(strForcedMulti.equals("false"))
+			{clsMeter.METER_ExecutePythonScriptAgainstMeter(objDictionary,strLocalHost, "testauto_card_pay_spot_"+strSpotNumber+".py");}
+			else
+			{clsMeter.METER_ExecutePythonScriptAgainstMeter(objDictionary,strLocalHost, "testauto_card_pay_no_spot.sh");}
+	  		//Calculate Time between Card Swipe and Credit Card Approval
+	 		//clsMeter.METER_ScanMeterLogsUntilValueAppearsOrTimeOutReached(objDictionary,strLocalHost, "on_message_pass()", 90,"Card Response "+strHostType+" Space", strSpotNumber, strHostType);
+	 		clsMeter.METER_WaitForMeterLogValue(objDictionary,objLogWatch,Pattern.quote("on_message_pass()"),"on_message_pass()",90);
+	 		//Credit Call passed, now wait for the success message (same values as METER_ScanMeterLogsUntilValueAppearsOrTimeOutReached)
+	 		String strSuccessValue = "do_rabbitmq_send_event(): success():";
+	 		String strSuccessRegex = Pattern.quote("do_rabbitmq_send_event(): success()")+"|"+Pattern.quote("poll_for_virtual_payment_completion(): success");
+	 		if(strHostType.startsWith("Remote")){strSuccessValue = "poll_for_virtual_payment_completion(): success";strSuccessRegex = Pattern.quote(strSuccessValue);}
+	 		clsMeter.METER_WaitForMeterLogValue(objDictionary,objLogWatch,strSuccessRegex,strSuccessValue,90);
+	 		//Used To Calculate The Time Between Payments.
+	 		String strSuccessLine = objDictionary.get("strLastMeterLogMatch");
+	 		if(strSuccessLine != null && strSuccessLine.indexOf("]") == 19)
+	 		{
+	 			String strMeterLogsTime = strSuccessLine.substring(strSuccessLine.indexOf(" "), strSuccessLine.indexOf("]"));
+	 			objDictionary.put("strLastSuccessfulPaymentTime", strMeterLogsTime);
+	 			Reporter.log("<font color='a334db'>strLastSuccessfulPaymentTime: "+strMeterLogsTime+"</font>");
+	 		}
+  		}
+  		finally
+  		{
+  			//Always stop the ssh log follower, even when Assert.fail is thrown
+  			clsMeter.METER_StopMeterLogWatch(objLogWatch);
+  		}
   		//Timer
   		String strMeterUser = "";
   		if(strHostType.equals("Local")){strMeterUser = objDictionary.get("strMeterUser");}else{strMeterUser = objDictionary.get("strRemoteUser"+strHostType.replace("Remote",""));}

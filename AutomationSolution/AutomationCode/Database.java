@@ -1,7 +1,12 @@
 package AutomationCode;
+import java.net.ConnectException;
+import java.net.NoRouteToHostException;
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -14,6 +19,51 @@ import org.testng.Reporter;
 
 public class Database
 {
+   //Retry the Test Automation Results database connection on network (transport) errors only, e.g. No route to host
+   //SQL and authentication errors are not retried
+   private Connection GetDatabaseConnection(String strPassword) throws Exception
+   {
+	   int intMaxRetries = 2;
+	   for (int intAttempt = 0; ; intAttempt++)
+	   {
+		   try
+		   {
+			   return DriverManager.getConnection("jdbc:postgresql://10.10.101.63:5432/TestAutomationResults","mpsadmin", strPassword);
+		   }
+		   catch (SQLException e)
+		   {
+			   if(intAttempt >= intMaxRetries || !IsDatabaseConnectionError(e)){throw e;}
+			   System.out.println("Database connection attempt ("+(intAttempt+1)+") failed: "+GetExceptionMessageWithCause(e)+" - retrying in (1) second");
+			   Thread.sleep(1000);
+		   }
+	   }
+   }
+   private boolean IsDatabaseConnectionError(Throwable e)
+   {
+	   for (Throwable current = e; current != null; current = current.getCause())
+	   {
+		   if(current instanceof NoRouteToHostException || current instanceof ConnectException || current instanceof SocketTimeoutException || current instanceof UnknownHostException)
+		   {return true;}
+		   String strMessage = current.getMessage();
+		   if(strMessage != null && (strMessage.contains("The connection attempt failed") || strMessage.contains("No route to host")))
+		   {return true;}
+		   if(current.getCause() == current){break;}
+	   }
+	   return false;
+   }
+   //Add the underlying cause(s) so errors like (No route to host) are shown, not only (The connection attempt failed)
+   private String GetExceptionMessageWithCause(Throwable e)
+   {
+	   String strMessage = e.getMessage();
+	   Throwable current = e.getCause();
+	   for (int intLevel = 0; intLevel < 2 && current != null && current != e; intLevel++)
+	   {
+		   strMessage = strMessage + " (Caused by "+current.getClass().getName()+": "+current.getMessage()+")";
+		   if(current.getCause() == current){break;}
+		   current = current.getCause();
+	   }
+	   return strMessage;
+   }
    public void ConnectToDatabase(Map<String, String> objDictionary)
    {
 	   String strPassword = objDictionary.get("strUniquePassword");
@@ -21,12 +71,12 @@ public class Database
 	   try
 	   {
 		   Class.forName("org.postgresql.Driver");
-		   c = DriverManager.getConnection("jdbc:postgresql://10.10.101.63:5432/TestAutomationResults","mpsadmin", strPassword);
+		   c = GetDatabaseConnection(strPassword);
 	   }
 	   catch (Exception e)
 	   {
 		   e.printStackTrace();
-		   System.err.println(e.getClass().getName()+": "+e.getMessage());
+		   System.err.println(e.getClass().getName()+": "+GetExceptionMessageWithCause(e));
 		   System.exit(0);
 	   }System.out.println("Opened database successfully");
    }
@@ -79,7 +129,7 @@ public class Database
  				//RPSS: Remain Parked Short Session
  				if(strRemainParkedShortSession.equals("True"))
  				{
- 					clsMeter.METER_MeterWaitWithMessage(objDictionary,15, "Remain Parked or error (15) seconds-Spot 1");
+ 					clsMeter.METER_MeterWaitWithMessage(objDictionary,5, "Remain Parked or error (5) seconds-Spot 1");
  				}
  		      	Assert.fail(strPivotalId+"-"+strErrorMsg);
  			}
@@ -90,7 +140,7 @@ public class Database
  			//RPSS: Remain Parked Short Session'
  			if(strRemainParkedShortSession.equals("True"))
 			{
- 				clsMeter.METER_MeterWaitWithMessage(objDictionary,15, "Remain Parked (15) seconds-Spot 1");
+ 				clsMeter.METER_MeterWaitWithMessage(objDictionary, 5, "Remain Parked (5) seconds-Spot 1");
 			}
  	      	Assert.fail(strErrorMsg);
  		}
@@ -106,7 +156,7 @@ public class Database
 	   try
 	   {
 		   Class.forName("org.postgresql.Driver");
-		   c = DriverManager.getConnection("jdbc:postgresql://10.10.101.63:5432/TestAutomationResults","mpsadmin", strPassword);
+		   c = GetDatabaseConnection(strPassword);
 		   c.setAutoCommit(false);
 		   System.out.println("Opened database successfully");
 		   stmt = c.createStatement();
@@ -117,7 +167,7 @@ public class Database
 		   c.close();
 	   }
 	   catch (Exception e)
-	   {UpdateErrorMessageWithPivotalData(objDictionary,e.getMessage()+"-"+strMethodName);}
+	   {UpdateErrorMessageWithPivotalData(objDictionary,GetExceptionMessageWithCause(e)+"-"+strMethodName);}
 	   System.out.println("Records created successfully");
    }
    public String DATABASE_Select(Map<String, String> objDictionary,String strSQL)
@@ -129,7 +179,7 @@ public class Database
 	   try
 	   {
 		   Class.forName("org.postgresql.Driver");
-		   c = DriverManager.getConnection("jdbc:postgresql://10.10.101.63:5432/TestAutomationResults","mpsadmin", strPassword);
+		   c = GetDatabaseConnection(strPassword);
 		   c.setAutoCommit(false);
 		   //System.out.println("Opened database successfully");
 		   stmt = c.createStatement();
@@ -145,7 +195,7 @@ public class Database
 			   rs.close();c.close();stmt.close();return strValue;}
 	   }
 	   catch (Exception e)
-	   {UpdateErrorMessageWithPivotalData(objDictionary,e.getClass().getName()+": "+ e.getMessage()+"-"+strMethodName);}
+	   {UpdateErrorMessageWithPivotalData(objDictionary,e.getClass().getName()+": "+ GetExceptionMessageWithCause(e)+"-"+strMethodName);}
 	   return "";
    }
    public void DATABASE_Update(Map<String, String> objDictionary,String strSQL)
@@ -157,7 +207,7 @@ public class Database
 	   try
 	   {
 		   Class.forName("org.postgresql.Driver");
-		   c = DriverManager.getConnection("jdbc:postgresql://10.10.101.63:5432/TestAutomationResults","mpsadmin", strPassword);
+		   c = GetDatabaseConnection(strPassword);
 		   c.setAutoCommit(false);
 		   System.out.println("Opened database successfully");
 		   stmt = c.createStatement();
@@ -168,7 +218,7 @@ public class Database
 		   c.close();
 	   }
 	   catch (Exception e)
-	   {UpdateErrorMessageWithPivotalData(objDictionary,e.getMessage()+"-"+strMethodName);}
+	   {UpdateErrorMessageWithPivotalData(objDictionary,GetExceptionMessageWithCause(e)+"-"+strMethodName);}
    }
 
    public void WriteToActionTimeDatabase(Map<String, String> objDictionary,String strActionName, int intMilliSeconds,String MeterType)
@@ -183,7 +233,7 @@ public class Database
 	   {
 		   Connection c = null;
 		   Class.forName("org.postgresql.Driver");
-		   c = DriverManager.getConnection("jdbc:postgresql://10.10.101.63:5432/TestAutomationResults","mpsadmin", strPassword);
+		   c = GetDatabaseConnection(strPassword);
 		   c.setAutoCommit(false);
 		   System.out.println("Opened database successfully");
 		   stmt = c.createStatement();
@@ -196,7 +246,7 @@ public class Database
 		   c.close();
 	   }
 	   catch (Exception e)
-	   {UpdateErrorMessageWithPivotalData(objDictionary,e.getMessage()+"-"+strMethodName);}
+	   {UpdateErrorMessageWithPivotalData(objDictionary,GetExceptionMessageWithCause(e)+"-"+strMethodName);}
 	   System.out.println("Records created successfully");
    }
    public void WriteToMeterLoadDatabase(Map<String, String> objDictionary,String strActionName, String strHost, String strUTC, String strInstantValue, String str5MinAvg, String str15MinAvg, String strMeterType)
@@ -212,7 +262,7 @@ public class Database
 	   {
 		   Connection c = null;
 		   Class.forName("org.postgresql.Driver");
-		   c = DriverManager.getConnection("jdbc:postgresql://10.10.101.63:5432/TestAutomationResults","mpsadmin", strPassword);
+		   c = GetDatabaseConnection(strPassword);
 		   c.setAutoCommit(false);
 		   System.out.println("Opened database successfully");
 		   stmt = c.createStatement();
@@ -225,7 +275,7 @@ public class Database
 		   c.close();
 	   }
 	   catch (Exception e)
-	   {UpdateErrorMessageWithPivotalData(objDictionary,e.getMessage()+"-"+strMethodName);}
+	   {UpdateErrorMessageWithPivotalData(objDictionary,GetExceptionMessageWithCause(e)+"-"+strMethodName);}
    }
 
 
@@ -286,7 +336,7 @@ public class Database
 	   try
 	   {
 		   Class.forName("org.postgresql.Driver");
-		   c = DriverManager.getConnection("jdbc:postgresql://10.10.101.63:5432/TestAutomationResults","mpsadmin", strPassword);
+		   c = GetDatabaseConnection(strPassword);
 		   c.setAutoCommit(false);
 		   System.out.println("Opened database successfully");
 		   stmt = c.createStatement();
@@ -308,7 +358,7 @@ public class Database
 
 	   }
 	   catch (Exception e)
-	   {UpdateErrorMessageWithPivotalData(objDictionary,e.getMessage()+"-"+strMethodName);}
+	   {UpdateErrorMessageWithPivotalData(objDictionary,GetExceptionMessageWithCause(e)+"-"+strMethodName);}
 	   System.out.println("Records created successfully");
    }
 
@@ -334,7 +384,7 @@ public class Database
 	   try
 	   {
 		   Class.forName("org.postgresql.Driver");
-		   c = DriverManager.getConnection("jdbc:postgresql://10.10.101.63:5432/TestAutomationResults","mpsadmin", strPassword);
+		   c = GetDatabaseConnection(strPassword);
 		   c.setAutoCommit(false);
 		   System.out.println("Opened database successfully");
 		   stmt = c.createStatement();
@@ -352,7 +402,7 @@ public class Database
 		   c.close();
 	   }
 	   catch (Exception e)
-	   {UpdateErrorMessageWithPivotalData(objDictionary,e.getMessage()+"-"+strMethodName);}
+	   {UpdateErrorMessageWithPivotalData(objDictionary,GetExceptionMessageWithCause(e)+"-"+strMethodName);}
 	   System.out.println("Records created successfully");
    }
 }
