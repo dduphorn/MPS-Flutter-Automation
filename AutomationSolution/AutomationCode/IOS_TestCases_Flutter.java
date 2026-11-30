@@ -794,9 +794,9 @@ public class IOS_TestCases_Flutter
 		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "IVMeter1");
 		clsGlobal.GetMeterProperties(objDictionary, "IVMeter1");
   		//Function Variables
-		String strMethondName = new Object(){}.getClass().getEnclosingMethod().getName();
-		String strLicensePlateNumber = "0"+strMethondName.substring(0,strMethondName.indexOf("_"))+"AA";
-  		objDictionary.put("strLicensePlateNumber",strLicensePlateNumber);
+		String strSpaceName = objDictionary.get("strMeterSpotName");
+		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
+		objDictionary.put("strLicensePlateNumber",strLicensePlateNumber);
   		//Remove all License Plate
   		HttpConnections clsHttpConnections = new HttpConnections();
 		clsHttpConnections.HTTPCONNECTIONS_DeleteAllParkerLicensePlates(objDictionary);
@@ -836,9 +836,9 @@ public class IOS_TestCases_Flutter
 		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "IVMeter1");
 		clsGlobal.GetMeterProperties(objDictionary, "IVMeter1");
   		//Function Variables
-		String strMethondName = new Object(){}.getClass().getEnclosingMethod().getName();
-		String strLicensePlateNumber = "0"+strMethondName.substring(0,strMethondName.indexOf("_"))+"AA";
-  		objDictionary.put("strLicensePlateNumber",strLicensePlateNumber);
+		String strSpaceName = objDictionary.get("strMeterSpotName");
+		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
+		objDictionary.put("strLicensePlateNumber",strLicensePlateNumber);
   		//Remove all License Plate
   		HttpConnections clsHttpConnections = new HttpConnections();
 		clsHttpConnections.HTTPCONNECTIONS_DeleteAllParkerLicensePlates(objDictionary);
@@ -879,9 +879,9 @@ public class IOS_TestCases_Flutter
 		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "IVMeter1");
 		clsGlobal.GetMeterProperties(objDictionary, "IVMeter1");
   		//Function Variables
-		String strMethondName = new Object(){}.getClass().getEnclosingMethod().getName();
-		String strLicensePlateNumber = "0"+strMethondName.substring(0,strMethondName.indexOf("_"))+"AA";
-  		objDictionary.put("strLicensePlateNumber",strLicensePlateNumber);
+		String strSpaceName = objDictionary.get("strMeterSpotName");
+		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
+		objDictionary.put("strLicensePlateNumber",strLicensePlateNumber);
   		//Remove all License Plate
   		HttpConnections clsHttpConnections = new HttpConnections();
 		clsHttpConnections.HTTPCONNECTIONS_DeleteAllParkerLicensePlates(objDictionary);
@@ -1026,9 +1026,9 @@ public class IOS_TestCases_Flutter
 		CommonWeb clsCommonWeb = new CommonWeb();
 		GlobalClass clsGlobal = new GlobalClass();
 		//Function Variables
-		String strMethondName = new Object(){}.getClass().getEnclosingMethod().getName();
-  		String strLicensePlateNumber = "0"+strMethondName.substring(0,strMethondName.indexOf("_"))+"AA";
-  		String strLicensePlateState = "Alabama";
+		String strSpaceName = objDictionary.get("strMeterSpotName");
+		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
+		String strLicensePlateState = "Alabama";
   		objDictionary.put("strLicensePlateNumber",strLicensePlateNumber);
   		objDictionary.put("strLicensePlateState", strLicensePlateState);
   		//Dictionary Variables
@@ -1065,9 +1065,9 @@ public class IOS_TestCases_Flutter
 		CommonWeb clsCommonWeb = new CommonWeb();
 		GlobalClass clsGlobal = new GlobalClass();
 		//Function Variables
-		String strMethondName = new Object(){}.getClass().getEnclosingMethod().getName();
-  		String strLicensePlateNumber = "0"+strMethondName.substring(0,strMethondName.indexOf("_"))+"AA";
-  		String strLicensePlateState = "Alabama";
+		String strSpaceName = objDictionary.get("strMeterSpotName");
+		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
+		String strLicensePlateState = "Alabama";
   		objDictionary.put("strLicensePlateNumber",strLicensePlateNumber);
   		objDictionary.put("strLicensePlateState", strLicensePlateState);
   		//Dictionary Variables
@@ -1102,9 +1102,9 @@ public class IOS_TestCases_Flutter
 		CommonWeb clsCommonWeb = new CommonWeb();
 		GlobalClass clsGlobal = new GlobalClass();
 		//Function Variables
-		String strMethondName = new Object(){}.getClass().getEnclosingMethod().getName();
-  		String strLicensePlateNumber = "0"+strMethondName.substring(0,strMethondName.indexOf("_"))+"AA";
-  		String strLicensePlateState = "Alabama";
+		String strSpaceName = objDictionary.get("strMeterSpotName");
+		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
+		String strLicensePlateState = "Alabama";
   		objDictionary.put("strLicensePlateNumber",strLicensePlateNumber);
   		objDictionary.put("strLicensePlateState", strLicensePlateState);
   		//Dictionary Variables
@@ -1174,8 +1174,8 @@ public class IOS_TestCases_Flutter
 		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "IVMeter1");
   		clsGlobal.GetMeterProperties(objDictionary, "IVMeter1");
   		//Function Variables
-		String strMethondName = new Object(){}.getClass().getEnclosingMethod().getName();
-		String strLicensePlateNumber = "0"+strMethondName.substring(0,strMethondName.indexOf("_"))+"AA";
+		String strSpaceName = objDictionary.get("strMeterSpotName");
+		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
 		String strLicensePlateState = "Alabama";
 		objDictionary.put("strLicensePlateNumber", strLicensePlateNumber);
 		objDictionary.put("strLicensePlateState", strLicensePlateState);
@@ -1343,8 +1343,8 @@ public class IOS_TestCases_Flutter
 		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "IVMeter1");
   		clsGlobal.GetMeterProperties(objDictionary, "IVMeter1");
   		//Function Variables
-		String strMethondName = new Object(){}.getClass().getEnclosingMethod().getName();
-		String strLicensePlateNumber = "0"+strMethondName.substring(0,strMethondName.indexOf("_"))+"AA";
+		String strSpaceName = objDictionary.get("strMeterSpotName");
+		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
 		String strLicensePlateState = "Alabama";
 		objDictionary.put("strLicensePlateNumber", strLicensePlateNumber);
 		objDictionary.put("strLicensePlateState", strLicensePlateState);
@@ -1664,8 +1664,8 @@ public class IOS_TestCases_Flutter
 		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "IVMeter1");
   		clsGlobal.GetMeterProperties(objDictionary, "IVMeter1");
   		//Function Variables
-		String strMethondName = new Object(){}.getClass().getEnclosingMethod().getName();
-		String strLicensePlateNumber = "0"+strMethondName.substring(0,strMethondName.indexOf("_"))+"AA";
+		String strSpaceName = objDictionary.get("strMeterSpotName");
+		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
 		String strLicensePlateState = "Alabama";
 		objDictionary.put("strLicensePlateNumber", strLicensePlateNumber);
 		objDictionary.put("strLicensePlateState", strLicensePlateState);
@@ -1711,8 +1711,8 @@ public class IOS_TestCases_Flutter
 		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "IVMeter1");
   		clsGlobal.GetMeterProperties(objDictionary, "IVMeter1");
   		//Function Variables
-		String strMethondName = new Object(){}.getClass().getEnclosingMethod().getName();
-		String strLicensePlateNumber = "0"+strMethondName.substring(0,strMethondName.indexOf("_"))+"AA";
+		String strSpaceName = objDictionary.get("strMeterSpotName");
+		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
 		String strLicensePlateState = "Alabama";
 		objDictionary.put("strLicensePlateNumber", strLicensePlateNumber);
 		objDictionary.put("strLicensePlateState", strLicensePlateState);
@@ -1788,22 +1788,20 @@ public class IOS_TestCases_Flutter
 		IOS_Common_Flutter clsCommonMobile = new IOS_Common_Flutter();
 		CommonWeb clsCommonWeb = new CommonWeb();
 		GlobalClass clsGlobal = new GlobalClass();
-		//Function Variables
-		String strMethondName = new Object(){}.getClass().getEnclosingMethod().getName();
-  		String strLicensePlateNumber = "0"+strMethondName.substring(0,strMethondName.indexOf("_"))+"AA";
-  		String strLicensePlateState = "Alabama";
+		objDictionary.put("strVirtualMeter", "True");
+		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "IVMeter1");
+  		clsGlobal.GetMeterProperties(objDictionary, "IVMeter1");
+  		//Function Variables
+		String strSpaceName = objDictionary.get("strMeterSpotName");
+		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
+		String strLicensePlateState = "Alabama";
 		objDictionary.put("strLicensePlateNumber", strLicensePlateNumber);
 		objDictionary.put("strLicensePlateState", strLicensePlateState);
 		//Remove all License Plate
   		HttpConnections clsHttpConnections = new HttpConnections();
 		clsHttpConnections.HTTPCONNECTIONS_DeleteAllParkerLicensePlates(objDictionary);
 		//Add License Plate
-		clsHttpConnections.POST_LicensePlate(objDictionary,"Parker", strLicensePlateNumber,"Alabama");
-		//Dictionary Variables
-  		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "IVMeter1");
-  		clsGlobal.GetMeterProperties(objDictionary, "IVMeter1");
-  		//Simulator
-  		objDictionary.put("strVirtualMeter", "True");
+		clsHttpConnections.POST_LicensePlate(objDictionary,"Parker", strLicensePlateNumber,strLicensePlateState);
   		clsCommonWeb.SENTRYLINK_EnableVirtualMeterPayments(objDictionary);
   		clsCommonMobile.SENTRYMOBILE_3070_VM_FTFP10_FTR_RFT_gt_MTIV_PS1_MP1_VMT_VPSH_VICAE_VIAC(objDictionary,strLicensePlateNumber);
   		String strAssociatedBug = objDictionary.get("strAssociatedBug");if(strAssociatedBug == null){strAssociatedBug = "";}
@@ -1839,8 +1837,8 @@ public class IOS_TestCases_Flutter
 		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "IVMeter1");
   		clsGlobal.GetMeterProperties(objDictionary, "IVMeter1");
   		//Function Variables
-		String strMethondName = new Object(){}.getClass().getEnclosingMethod().getName();
-		String strLicensePlateNumber = "0"+strMethondName.substring(0,strMethondName.indexOf("_"))+"AA";
+		String strSpaceName = objDictionary.get("strMeterSpotName");
+		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
 		String strLicensePlateState = "Alabama";
 		objDictionary.put("strLicensePlateNumber", strLicensePlateNumber);
 		objDictionary.put("strLicensePlateState", strLicensePlateState);
@@ -1885,9 +1883,9 @@ public class IOS_TestCases_Flutter
 		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "IVMeter1");
   		clsGlobal.GetMeterProperties(objDictionary, "IVMeter1");
 		//Function Variables
-		String strMethondName = new Object(){}.getClass().getEnclosingMethod().getName();
-  		String strLicensePlateNumber = "0"+strMethondName.substring(0,strMethondName.indexOf("_"))+"AA";
-  		String strLicensePlateState = "Alabama";
+		String strSpaceName = objDictionary.get("strMeterSpotName");
+		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
+		String strLicensePlateState = "Alabama";
 		objDictionary.put("strLicensePlateNumber", strLicensePlateNumber);
 		objDictionary.put("strLicensePlateState", strLicensePlateState);
 		//Remove all License Plate
@@ -1952,9 +1950,9 @@ public class IOS_TestCases_Flutter
 		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "IVMeter1");
   		clsGlobal.GetMeterProperties(objDictionary, "IVMeter1");
   		//Function Variables
-		String strMethondName = new Object(){}.getClass().getEnclosingMethod().getName();
-  		String strLicensePlateNumber = "0"+strMethondName.substring(0,strMethondName.indexOf("_"))+"AA";
-  		String strLicensePlateState = "Alabama";
+		String strSpaceName = objDictionary.get("strMeterSpotName");
+		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
+		String strLicensePlateState = "Alabama";
 		objDictionary.put("strLicensePlateNumber", strLicensePlateNumber);
 		objDictionary.put("strLicensePlateState", strLicensePlateState);
 		//Remove all License Plate
@@ -5320,7 +5318,7 @@ public class IOS_TestCases_Flutter
 			//Click Sign up
 			clsCommonMobile.ClickLink(objDictionary, iosdriver, "Log in", "Sign up",1);
 			//Populate Phone Number
-			clsCommonMobile.PopulateActionSlow(objDictionary, iosdriver, "Sign Up", "Populate Phone Number", "{T} Phone number","281-281-6804");
+			clsCommonMobile.PopulateActionSlow(objDictionary, iosdriver, "Sign Up", "Populate Phone Number", "{T} Phone number","281-281-6806");
 			clsCommonMobile.ClickButton(objDictionary, iosdriver, "Sign Up", "Next",1);
 			//Permissions
 			clsCommonMobile.ClickPermissionAlertButton(objDictionary, iosdriver, "Allow While Using App");
@@ -5340,7 +5338,7 @@ public class IOS_TestCases_Flutter
 			clsCommonMobile.ClickLink(objDictionary, iosdriver, "Account", "Sign out", 1);
 			clsCommonMobile.ClickLink(objDictionary, iosdriver, "Account", "Yes", 1);
 			//Sign In Using Phone Number
-			clsCommonMobile.PopulateAction(objDictionary, iosdriver, "Log in", "Populate Login", "{T} Email or Phone number|{T} Password","2812816804|"+strPassword);
+			clsCommonMobile.PopulateAction(objDictionary, iosdriver, "Log in", "Populate Login", "{T} Email or Phone number|{T} Password","2812816806|"+strPassword);
 	 		clsCommonMobile.ClickButton(objDictionary, iosdriver, "Log in", "Log in",1);
 	 		clsCommonMobile.NavigateToPageUsingMenuButtons(objDictionary,iosdriver, "Account");
 	 		clsCommonMobile.ClickLink(objDictionary, iosdriver, "Account", "Sign out", 1);
@@ -5384,6 +5382,8 @@ public class IOS_TestCases_Flutter
 			clsCommonWeb.SENTRYLINK_UnlockAccount(objDictionary,driver,strUserName);
 			clsCommonWeb.SENTRYLINK_DestroyUser2(objDictionary, strUserName, strPassword);
 			IOSDriver iosdriver = clsCommonMobile.SetMobileDriver(objDictionary, "SentryMobile", "True", "Parker");
+			//Check Cellular Service now (Wi-Fi is already off) - Safari probe runs before the form is filled so no form state is lost
+			clsCommonMobile.SENTRYMOBILE_DeviceHasCellularService(objDictionary, iosdriver);
 			//Click Accept
 			clsCommonMobile.ClickButton(objDictionary, iosdriver, "User Agreement", "Accept",1);
 			//Click Sign up
@@ -5394,12 +5394,27 @@ public class IOS_TestCases_Flutter
 			clsCommonMobile.ClickButton(objDictionary, iosdriver, "Sign Up", "Next",1);
 			//Populate Sign Up
 			clsCommonMobile.PopulateAction(objDictionary, iosdriver, "Sign Up", "Populate Register", "{T} First Name|{T} Last Name|{T} Email|{T} Password|{T} Confirm password","Delete|User|"+strUserName+"|"+strPassword+"|"+strPassword+"");
+			//Expected text from the cellular service check above - Registered Successfully with service, No Internet Connection without
+			String strExpectedSnackbarText = clsCommonMobile.SENTRYMOBILE_GetExpectedRegisterSnackbarText(objDictionary, iosdriver);
 			//Click Sign Up
 			clsCommonMobile.ClickButton(objDictionary, iosdriver, "Sign Up", "Sign up",1);
-			String strSnackbarText = objDictionary.get("strSnackbarText");
-			
-			//No Internet Connection
-			
+			String strSnackbarText = objDictionary.get("strSnackbarText");if(strSnackbarText == null){strSnackbarText = "";}
+			if(strSnackbarText.equalsIgnoreCase(strExpectedSnackbarText))
+			{
+				Reporter.log("The Text (Error Message) with index (1) contained (" + strSnackbarText + ")");
+				try {Thread.sleep(2000);}catch (Exception e) {}//Wait Until Message Goes away
+			}
+			else{clsCommonMobile.UpdateErrorMessageWithPivotalData(objDictionary,iosdriver,"The Text (Error Message) with index (1) did not contain ("+strExpectedSnackbarText+") - actual value ("+strSnackbarText+") - SIMStatus ("+objDictionary.get("strIOSSIMStatus")+") - Probe ("+objDictionary.get("strIOSConnectivityProbe")+")");}
+			//No Internet Connection - user was not created, so stop here
+			if(strExpectedSnackbarText.equalsIgnoreCase("No Internet Connection"))
+			{
+				try { clsCommonMobile.SENTRYMOBILE_RestoreDeviceNetworkAndPower(objDictionary); } catch (Exception e) { Reporter.log("Restore network/power before quit failed: " + e.getMessage()); }
+				iosdriver.quit();
+				clsMeter.METER_SetMeterEndTime(objDictionary);
+				String strAssociatedBug = objDictionary.get("strAssociatedBug");if(strAssociatedBug == null){strAssociatedBug = "";}
+				if(!strAssociatedBug.equals("")){Reporter.log("<font color='Blue'>"+strAssociatedBug+"-This Test passed remove the AssociatedBug</font>");}
+				return;
+			}
 			//Sign Out
 			clsCommonMobile.ClickLink(objDictionary, iosdriver, "Account", "Sign out", 1);
 			clsCommonMobile.ClickLink(objDictionary, iosdriver, "Account", "Yes", 1);
