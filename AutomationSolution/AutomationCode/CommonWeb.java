@@ -12109,40 +12109,52 @@ public class CommonWeb {
 	    			//There are Listboxes where you have to click on the listbox for the items to load.
 	    			objListbox.click();
 	    		}
-	    		// Wait for options to load
-	    		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-	    		try {
-	    		    wait.until(ExpectedConditions.presenceOfAllElementsLocatedBy(By.tagName("option")));
-	    		    options = objListbox.findElements(By.tagName("option"));
-	    		} catch (Exception e) {
-	    		    UpdateErrorMessageWithPivotalData(objDictionary, null, "There were no options in the Listbox (" + strObjectName + ")-" + strMethondName, "Local");
-	    		    return; // Exit if no options found
+	    		// Wait until THIS listbox has an option matching the value (trimmed, case-insensitive); re-find each poll to survive Angular re-renders
+	    		final String strWantedValue = strObjectValue.trim();
+	    		final String strListboxPageName = strPageName;
+	    		final String strListboxObjectName = strObjectName;
+	    		int intListboxWaitSeconds = 20;
+	    		WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(intListboxWaitSeconds), Duration.ofMillis(500));
+	    		wait.ignoring(StaleElementReferenceException.class);
+	    		try
+	    		{
+	    			wait.until(d -> {
+	    				WebElement objFreshListbox = GetListboxObj(objDictionary, d, strListboxPageName, strListboxObjectName);
+	    				if (objFreshListbox == null) {return false;}
+	    				for (WebElement objOption : objFreshListbox.findElements(By.tagName("option")))
+	    				{
+	    					if (objOption.getText().trim().equalsIgnoreCase(strWantedValue)) {return true;}
+	    				}
+	    				return false;
+	    			});
 	    		}
-	    		
-	    		System.out.println("Number of options in the Listbox: " + options.size());
-	    		if (!options.isEmpty()) {
-	    		    // Click the first item in the list
-	    		    WebElement firstOption = options.get(0);
-	    		    System.out.println("Clicking first option: " + firstOption.getText().trim());
-	    		    firstOption.click();
-	    		    strListboxItemExisted = "True"; // Assuming this indicates an item was selected
-	    		} else {
-	    		    System.out.println("No options available to click.");
+	    		catch (org.openqa.selenium.TimeoutException e) {} // fall through so the failure lists what did load
+	    		String strAvailableOptions = "";
+	    		for (int intAttempt = 1; intAttempt <= 3 && strListboxItemExisted.equals("False"); intAttempt++)
+	    		{
+	    			try
+	    			{
+	    				objListbox = GetListboxObj(objDictionary, driver, strPageName, strObjectName);
+	    				if (objListbox == null) {try {Thread.sleep(500);}catch (Exception e2) {} continue;}
+	    				Select objSelect = new Select(objListbox);
+	    				List<WebElement> objOptions = objSelect.getOptions();
+	    				strAvailableOptions = "";
+	    				for (int intIndex = 0; intIndex < objOptions.size(); intIndex++)
+	    				{
+	    					String strOptionText = objOptions.get(intIndex).getText().trim();
+	    					strAvailableOptions = strAvailableOptions + "|" + strOptionText;
+	    					if (strOptionText.equalsIgnoreCase(strWantedValue))
+	    					{
+	    						objSelect.selectByIndex(intIndex); // fires change so Angular updates role_to_add
+	    						strListboxItemExisted = "True";
+	    						break;
+	    					}
+	    				}
+	    			}
+	    			catch (StaleElementReferenceException e) {try {Thread.sleep(500);}catch (Exception e2) {}}
 	    		}
-
-	    		System.out.println("Number of options in the Listbox: " + options.size());
-	    		for (WebElement option : options) {
-	    		    String optionText = option.getText().trim();
-	    		    System.out.println(optionText);
-	    		    if (strObjectValue.equals(optionText)) {
-	    		        option.click();
-	    		        strListboxItemExisted = "True";
-	    		        break;
-	    		    }
-	    		}
-	    		if ("False".equals(strListboxItemExisted)) {
-	    		    UpdateErrorMessageWithPivotalData(objDictionary, driver, "The Value (" + strObjectValue + ") did not exist in the Listbox (" + strObjectName + ")-" + strMethondName, "Local");
-	    		}
+	    		if (strListboxItemExisted.equals("False"))
+	    		{UpdateErrorMessageWithPivotalData(objDictionary, driver, "The Value (" + strObjectValue + ") did not exist in the Listbox (" + strObjectName + ") after (" + intListboxWaitSeconds + ")s - Available options (" + strAvailableOptions + ")-" + strMethondName, "Local");}
 	    		
 	    		
 //	        	//Populate Listbox By Text
