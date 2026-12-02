@@ -3530,7 +3530,9 @@ public class CommonANDROID_Flutter
     		}
       	}
      	//Set Start and End Times
-     	String strPurchaseTime = sdf.format(Date.from(Instant.now().truncatedTo(ChronoUnit.MINUTES)));
+     	java.time.LocalDateTime dtPurchase = java.time.LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES);
+     	// String strPurchaseTime = sdf.format(Date.from(Instant.now().truncatedTo(ChronoUnit.MINUTES)));
+     	String strPurchaseTime = RateBlockPlanner.formatSessionTime(dtPurchase);
   	 	String strEndTime = clsCommonMobile.AddTimeToExistingTime(strPurchaseTime, strMeterIncrementTime,"MMM dd, hh:mm a");
   		//Copy Parking Session results to results
   		String strFirstPaymentTime = objDictionary.get("strFirstPaymentTime");
@@ -3598,25 +3600,33 @@ public class CommonANDROID_Flutter
 				}
 				else
 				{
-					String strMinutesBeforeFreeStart = objDictionary.get("strMinutesBeforeFreeStart");
-					intMeterRemainingTimeMinutes = clsMeter.METER_CalculateRemainingMinutesBeforeFree(objDictionary, null, strMinutesBeforeFreeStart);
-					//Free start caps the first payment when remaining-before-free <= purchased minutes (RateBlockPlanner keys present)
-					java.time.LocalDateTime dtNowFreeCap = java.time.LocalDateTime.now();
-					java.time.LocalDateTime dtFreeStartCap = RateBlockPlanner.datedFreeStart(objDictionary, dtNowFreeCap);
-					boolean blnFreeStartCaps = dtFreeStartCap != null && intMeterRemainingTimeMinutes <= Integer.parseInt(strMeterIncrementTime)+Integer.parseInt(strFreeTimeFirstPayment);
-					if(intMeterRemainingTimeMinutes > Integer.parseInt(strMeterIncrementTime)+Integer.parseInt(strFreeTimeFirstPayment))
-					{
-						intMeterRemainingTimeMinutes = Integer.parseInt(strMeterIncrementTime)+Integer.parseInt(strFreeTimeFirstPayment);
-					}
-					strEndTime = clsCommonMobile.AddTimeToExistingTime(strPurchaseTime, String.valueOf(intMeterRemainingTimeMinutes),"MMM dd, hh:mm a");
-					int intExpectedMeterMinutesFirst = intMeterRemainingTimeMinutes;
-					if(blnFreeStartCaps)
-					{
-						intExpectedMeterMinutesFirst = RateBlockPlanner.roundedMinutesUntil(dtFreeStartCap, dtNowFreeCap);
-						strEndTime = RateBlockPlanner.formatSessionTime(dtFreeStartCap);
-						Reporter.log("Free start caps the session: expected End Time "+strEndTime+" (free start "+dtFreeStartCap.format(RateBlockPlanner.DATE_TIME)+"), expected meter time "+intExpectedMeterMinutesFirst+" min (rounded)");
-					}
-					clsMeter.METER_ValidateExpectedMeterTime(objDictionary, null, intExpectedMeterMinutesFirst, "1");
+					// Expected End Time from dtPurchase only (no LocalDateTime.now() after GlobalWait).
+					// Cap at free start when it is still after purchase and before purchase + increment + FTFP.
+					// String strMinutesBeforeFreeStart = objDictionary.get("strMinutesBeforeFreeStart");
+					// intMeterRemainingTimeMinutes = clsMeter.METER_CalculateRemainingMinutesBeforeFree(objDictionary, null, strMinutesBeforeFreeStart);
+					// //Free start caps the first payment when remaining-before-free <= purchased minutes (RateBlockPlanner keys present)
+					// java.time.LocalDateTime dtNowFreeCap = java.time.LocalDateTime.now();
+					// java.time.LocalDateTime dtFreeStartCap = RateBlockPlanner.datedFreeStart(objDictionary, dtNowFreeCap);
+					// boolean blnFreeStartCaps = dtFreeStartCap != null && intMeterRemainingTimeMinutes <= Integer.parseInt(strMeterIncrementTime)+Integer.parseInt(strFreeTimeFirstPayment);
+					// if(intMeterRemainingTimeMinutes > Integer.parseInt(strMeterIncrementTime)+Integer.parseInt(strFreeTimeFirstPayment))
+					// {
+						// intMeterRemainingTimeMinutes = Integer.parseInt(strMeterIncrementTime)+Integer.parseInt(strFreeTimeFirstPayment);
+					// }
+					// strEndTime = clsCommonMobile.AddTimeToExistingTime(strPurchaseTime, String.valueOf(intMeterRemainingTimeMinutes),"MMM dd, hh:mm a");
+					// int intExpectedMeterMinutesFirst = intMeterRemainingTimeMinutes;
+					// if(blnFreeStartCaps)
+					// {
+						// intExpectedMeterMinutesFirst = RateBlockPlanner.roundedMinutesUntil(dtFreeStartCap, dtNowFreeCap);
+						// strEndTime = RateBlockPlanner.formatSessionTime(dtFreeStartCap);
+						// Reporter.log("Free start caps the session: expected End Time "+strEndTime+" (free start "+dtFreeStartCap.format(RateBlockPlanner.DATE_TIME)+"), expected meter time "+intExpectedMeterMinutesFirst+" min (rounded)");
+					// }
+					java.time.LocalDateTime dtFreeStart = RateBlockPlanner.parseDateTime(objDictionary.get("strFreeParkingStartDateTime"));
+					java.time.LocalDateTime dtMaxEnd = dtPurchase.plusMinutes(Integer.parseInt(strMeterIncrementTime)+Integer.parseInt(strFreeTimeFirstPayment));
+					java.time.LocalDateTime dtEnd = (dtFreeStart != null && dtFreeStart.isAfter(dtPurchase) && dtFreeStart.isBefore(dtMaxEnd)) ? dtFreeStart : dtMaxEnd;
+					strEndTime = RateBlockPlanner.formatSessionTime(dtEnd);
+					intMeterRemainingTimeMinutes = RateBlockPlanner.roundedMinutesUntil(dtEnd, dtPurchase);
+					Reporter.log("ParkThenPay End Time from purchase: purchase="+RateBlockPlanner.formatSessionTime(dtPurchase)+", free start="+(dtFreeStart == null ? "null" : RateBlockPlanner.formatSessionTime(dtFreeStart))+", max end="+RateBlockPlanner.formatSessionTime(dtMaxEnd)+", expected end="+strEndTime+", remaining minutes="+intMeterRemainingTimeMinutes);
+					clsMeter.METER_ValidateExpectedMeterTime(objDictionary, null, intMeterRemainingTimeMinutes, "1");
 				}
 		  	}
 			else
@@ -11023,11 +11033,12 @@ public class CommonANDROID_Flutter
   		}
   		//ExitSpotAndSetMeterRateBlocks
   		clsCommonWeb.SENTRYLINK_ExitSpotSetMeterRateBlocksOpenMeterInBrowse(objDictionary,  strMaximumDuration, strCoinTimePuchaseLimit, strFreeTimeFirstPayment, strMeterIncrementTime, strInitialGracePeriod, strViolationGracePeriod, strHandicapInitialGracePeriod, strHandicapViolationGrace, strNoParkingGrace,strSetImageSendBeforeViolation,strParkingShortSessionSec, strUnlockValue, strUnlockTime, strUnlockMax,"Local");
+  		// Removed pre-park: test is pay-then-park (MP1 then PS1); PayThenPark parks the spot itself
   		//PS1: Park Spot 1
-    	if(strVirtualMeter.equals("False"))
-    	{
-    		clsMeter.METER_ParkSpot(objDictionary,"1","Local");
-    	}
+    	//if(strVirtualMeter.equals("False"))
+    	//{
+    	//	clsMeter.METER_ParkSpot(objDictionary,"1","Local");
+    	//}
   		//Wait for Rates to make it to the Meter
   		try {Thread.sleep(15000);}catch (Exception e) {}
   		//MP1: Mobile Payment
