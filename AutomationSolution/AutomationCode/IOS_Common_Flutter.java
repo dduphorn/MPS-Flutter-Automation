@@ -698,6 +698,61 @@ public class IOS_Common_Flutter
       	clsCommonMobile.ClickPermissionAlertButton(objDictionary, iosDriver, "Allow");
       	try {Thread.sleep(3000);}catch (Exception e) {}
       	clsCommonMobile.ClickPermissionAlertButton(objDictionary, iosDriver, "Allow While Using App");
+      	clsCommonMobile.SENTRYMOBILE_PurchaseMeterTimeParkThenPay(objDictionary, iosDriver, strFreeTimeFirstPayment,strMeterIncrementTime,"True","False");
+      	iosDriver.quit();
+      	try {Thread.sleep(2000);}catch (Exception e) {}
+      	//Store Parking Id
+  		HttpConnections clsHttpConnections = new HttpConnections();
+  		clsHttpConnections.HTTPCONNECTIONS_StoreParkingId(objDictionary, "Local", "1");
+  		//ShortSessionWaitExitSpot
+      	clsMeter.SENTRYMETER_ShortSessionWaitExitSpot(objDictionary, null, "1","Local");
+      	//ValidateParkingSessionHistoryAndImages
+      	IOS_ParkingSessions clsIOS_ParkingSessions = new IOS_ParkingSessions();
+      	clsIOS_ParkingSessions.SENTRYLINK_ValidateParkingSessionHistoryAndImages_3021_FTFP0_PS1_MP1_ES1(objDictionary, strMeterIncrementTime);
+      	clsMeter.METER_SetMeterEndTime(objDictionary);
+	}
+    public void SENTRYMOBILE_3021F_FTFP0_PS1_MP1_ES1_VPSH_VICAE_VIAC_WIFI_Disabled(Map<String, String> objDictionary, String strLicensePlateNumber)
+	{
+    	objDictionary.put("strMobileDeviceType", "IOS");
+      	IOS_Common_Flutter clsCommonMobile = new IOS_Common_Flutter();
+      	CommonWeb clsCommonWeb = new CommonWeb();
+      	Meter clsMeter = new Meter();
+      	clsCommonMobile.SENTRYMOBILE_AddReportVariables(objDictionary);
+      	Reporter.log("***************TestCase Description*****************************");
+      	Reporter.log("FTFP0: Free Time First Payment 0                                ");
+		Reporter.log("PS1: Park Spot 1                                                ");
+		Reporter.log("MP1: Mobile Payment Spot 1                                      ");
+  		Reporter.log("ES1: Exit Spot1                                                 ");
+  		Reporter.log("NTPS: Navigate To Parking Session                               ");
+  		Reporter.log("VPSH: Validate Parking Session History                          ");
+  		Reporter.log("VICAE: Validate Image Count After Exit                          ");
+  		Reporter.log("VIAC: Validate Images Appear Correctly                          ");
+  		Reporter.log("****************************************************************");
+  		//Test Case Variables
+		String strMaximumDuration = "240";objDictionary.put("strMaximumDuration",strMaximumDuration);
+		String strCoinTimePuchaseLimit = "240";
+		String strFreeTimeFirstPayment = "0";
+		String strMeterIncrementTime = "15";objDictionary.put("strMeterIncrementTime", strMeterIncrementTime);
+		String strInitialGracePeriod = "5";
+		String strViolationGracePeriod = "1";
+		String strHandicapInitialGracePeriod = "5";
+		String strHandicapViolationGrace = "1";
+		String strNoParkingGrace = "1";
+		String strParkingShortSessionSec = "15";
+		String strSetImageSendBeforeViolation = "45";
+		String strUnlockValue = "On";
+		String strUnlockTime = "1";
+		String strUnlockMax = "1";
+		clsCommonWeb.SENTRYLINK_ExitSpotSetMeterRateBlocksOpenMeterInBrowse(objDictionary, strMaximumDuration, strCoinTimePuchaseLimit, strFreeTimeFirstPayment, strMeterIncrementTime, strInitialGracePeriod, strViolationGracePeriod, strHandicapInitialGracePeriod, strHandicapViolationGrace, strNoParkingGrace,strSetImageSendBeforeViolation,strParkingShortSessionSec, strUnlockValue, strUnlockTime, strUnlockMax,"Local");
+  		//ParkTP: Park Then Pay
+      	IOSDriver iosDriver = clsCommonMobile.SetMobileDriver(objDictionary, "SefntryMobile","True","Parker");
+      	clsCommonMobile.SENTRYMOBILE_Open(objDictionary, iosDriver);
+      	clsCommonMobile.SENTRYMOBILE_LoginOrRegisterWithRememberMeOffEmailIdWithoutCaps(objDictionary, iosDriver, "parker", strLicensePlateNumber, "Remind me later");
+      	//ClickPermissionAlertButton
+      	try {Thread.sleep(3000);}catch (Exception e) {}
+      	clsCommonMobile.ClickPermissionAlertButton(objDictionary, iosDriver, "Allow");
+      	try {Thread.sleep(3000);}catch (Exception e) {}
+      	clsCommonMobile.ClickPermissionAlertButton(objDictionary, iosDriver, "Allow While Using App");
       	//No Internet Connection
       	clsCommonMobile.VerificationPointText(objDictionary, iosDriver, "Log in", "No Internet Connection", 1, "Exists", "");
       	clsCommonMobile.ClickButton(objDictionary, iosDriver, "Log in", "Ok",1);
@@ -716,6 +771,7 @@ public class IOS_Common_Flutter
       	clsIOS_ParkingSessions.SENTRYLINK_ValidateParkingSessionHistoryAndImages_3021_FTFP0_PS1_MP1_ES1(objDictionary, strMeterIncrementTime);
       	clsMeter.METER_SetMeterEndTime(objDictionary);
 	}
+    
     public void SENTRYMOBILE_3022_VM_FTFP0_PS1_MP1_ES1_VPSH_VICAE_VIAC(Map<String, String> objDictionary, String strLicensePlateNumber)
 	{
     	objDictionary.put("strMobileDeviceType", "ANDROID");
@@ -9389,6 +9445,8 @@ public class IOS_Common_Flutter
      	//Select Payment Option and Pay
      	clsCommonMobile.PopulateScrollableListbox(objDictionary,iosDriver, "Review and Pay", "Select Payment Option", "FusionAI Mobile Account");
      	clsCommonMobile.ClickButton(objDictionary, iosDriver, "Review and Pay", "Proceed", 1);
+     	//Wait For Parking Session Details
+    	clsCommonMobile.GlobalWait(objDictionary, iosdriver, "Parking Sessions", "{TextExists} Parking Sessions~Parking Session Details", 80);
      	String strStartTime = "";
      	//Set in METER_ParkSpot
      	String strParkedAtTime_MMMddhhmma = objDictionary.remove("strParkedAtTime_MMMddhhmma");
@@ -9444,6 +9502,7 @@ public class IOS_Common_Flutter
 				intMeterRemainingTimeMinutes = intMeterRemainingTimeMinutes + intRemainingFreeTimeMinutes + 1;
 				objDictionary.put("strRemainingFreeTimeMinutes", Integer.toString(intRemainingFreeTimeMinutes));
 				strEndTime = clsCommonMobile.AddTimeToExistingTime(strStartTime, String.valueOf(intMeterRemainingTimeMinutes),"MMM dd, hh:mm a");
+				System.out.println("MIH");
 		  	}
 		}
 		else
@@ -17420,11 +17479,6 @@ public void SENTRYMOBILE_3062_A_FTFP0_FTR_RFT_gt_MTIV_MP1_PS1_VMT_VPSH_VICAE_VIA
   		}
   		//ExitSpotAndSetMeterRateBlocks
   		clsCommonWeb.SENTRYLINK_ExitSpotSetMeterRateBlocksOpenMeterInBrowse(objDictionary,  strMaximumDuration, strCoinTimePuchaseLimit, strFreeTimeFirstPayment, strMeterIncrementTime, strInitialGracePeriod, strViolationGracePeriod, strHandicapInitialGracePeriod, strHandicapViolationGrace, strNoParkingGrace,strSetImageSendBeforeViolation,strParkingShortSessionSec, strUnlockValue, strUnlockTime, strUnlockMax,"Local");
-  		//PS1: Park Spot 1
-    	if(strVirtualMeter.equals("False"))
-    	{
-    		clsMeter.METER_ParkSpot(objDictionary,"1","Local");
-    	}
   		//Wait for Rates to make it to the Meter
   		try {Thread.sleep(15000);}catch (Exception e) {}
   		//MP1: Mobile Payment
