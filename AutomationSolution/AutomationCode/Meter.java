@@ -4392,13 +4392,28 @@ public class Meter
 			if(strHost.equals(strLocalHost)){strMeterUser = objDictionary.get("strMeterUser");strHostType = "Local";}
 			else{strMeterUser = objDictionary.get("strRemoteUser");strHostType = "Remote";}
 			int port=22;
+			Session session = null;
+			Channel channel = null;
 			try
 	    	{
-	    		Session session = jsch.getSession(strMeterUser, strHost, port);
-		    	session.setPassword(strPassword);
-		    	session.setConfig("StrictHostKeyChecking", "no");
-		    	connectMeterSession(session);
-		        Channel channel=session.openChannel("exec");
+	    		// Retry only Session.connect (nothing has run on the meter yet) for transient SSH connect/handshake errors
+	    		for (int intConnectAttempt = 1; ; intConnectAttempt++)
+	    		{
+	    			session = jsch.getSession(strMeterUser, strHost, port);
+	    			session.setPassword(strPassword);
+	    			session.setConfig("StrictHostKeyChecking", "no");
+	    			try { connectMeterSession(session); break; }
+	    			catch (com.jcraft.jsch.JSchException connectError)
+	    			{
+	    				session.disconnect();
+	    				String strConnectMsg = String.valueOf(connectError.getMessage());
+	    				boolean blnRetry = shouldRetryMeterConnect(connectError) || strConnectMsg.contains("Read timed out") || strConnectMsg.contains("closed by foreign host");
+	    				if (intConnectAttempt >= 3 || !blnRetry) { throw connectError; }
+	    				Reporter.log("Meter SSH connect attempt " + intConnectAttempt + " to " + strHost + " failed (" + strConnectMsg + "), retrying");
+	    				try { Thread.sleep(2000); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
+	    			}
+	    		}
+		        channel=session.openChannel("exec");
 		        SimpleDateFormat dateFormatGmt = new SimpleDateFormat("HH:mm:ss.SSS");dateFormatGmt.setTimeZone(TimeZone.getTimeZone("GMT"));
 				//LOG BEGINNING TIME EXECUTED
 				if(strPythonCommand.contains("testautof_home_button_push.py")){Reporter.log("<font color='green'>The Python Script ("+strPythonCommand+") was executed successfully on host ("+strHost+")-System Time: "+new SimpleDateFormat("hh:mm:ss").format(new Date())+" UTC Time:"+dateFormatGmt.format(new Date())+"</font>");}
@@ -4481,6 +4496,11 @@ public class Meter
 		    catch(Exception e)
 		    {
 		    	UpdateErrorMessageWithPivotalData(objDictionary,null,null,strMethodName+" :"+e,"True");
+		    }
+		    finally
+		    {
+		    	if (channel != null) { channel.disconnect(); }
+		    	if (session != null) { session.disconnect(); }
 		    }
 		}
     }
