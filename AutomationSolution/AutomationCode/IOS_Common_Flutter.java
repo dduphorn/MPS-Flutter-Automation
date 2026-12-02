@@ -11072,11 +11072,21 @@ public class IOS_Common_Flutter
 					int intRemainingFreeTimeMinutes = clsMeter.METER_CalculateRemainingFreeTimeCeil(objDictionary, null, strRemainingFreeTimeStart, strFreeTimeMinutes);
 					intMeterRemainingTimeMinutes = intMeterRemainingTimeMinutes + intRemainingFreeTimeMinutes;
 					objDictionary.put("strRemainingFreeTimeMinutes", Integer.toString(intRemainingFreeTimeMinutes));
+					java.time.LocalDateTime dtFreeEndFtr = RateBlockPlanner.parseDateTime(objDictionary.get("strFreeParkingEndDateTime"));
+					if(dtFreeEndFtr != null && dtFreeEndFtr.isAfter(dtPurchase) && intCurrentMeterTime == 0 && !strIncludePayment.equals("True"))
+					{
+						// Meter gives free time from the purchase minute plus increment + FTFP, so its session ends at free end + increment + FTFP (+ payment seconds)
+						java.time.LocalDateTime dtMeterEndFtr = dtFreeEndFtr.plusMinutes(Integer.parseInt(strMeterIncrementTime)+Integer.parseInt(strFreeTimeFirstPayment));
+						intMeterRemainingTimeMinutes = RateBlockPlanner.roundedMinutesUntil(dtMeterEndFtr, java.time.LocalDateTime.now());
+						// Meter's free minutes = purchase minute to free end (e.g. 12:00 -> 12:26 = 26); used by the parking session history validation
+						intRemainingFreeTimeMinutes = RateBlockPlanner.roundedMinutesUntil(dtFreeEndFtr, dtPurchase);
+						objDictionary.put("strRemainingFreeTimeMinutes", Integer.toString(intRemainingFreeTimeMinutes));
+						Reporter.log("FTR first payment expected meter time from free end: meter end="+RateBlockPlanner.formatSessionTime(dtMeterEndFtr)+", expected minutes="+intMeterRemainingTimeMinutes+", meter free minutes="+intRemainingFreeTimeMinutes);
+					}
 					clsMeter.METER_ValidateExpectedMeterTime(objDictionary, null, intMeterRemainingTimeMinutes, "1");
 					String strActualRemainingTimeMinutes = objDictionary.get("strActualRemainingTimeMinutes");
 					// FTR first payment: End Time = free end + increment + FTFP (fixed times; no now() after the GlobalWait). Original line kept as fallback.
 					// strEndTime = clsCommonMobile.AddTimeToExistingTime(strPurchaseTime, strActualRemainingTimeMinutes,"MMM dd, hh:mm a");
-					java.time.LocalDateTime dtFreeEndFtr = RateBlockPlanner.parseDateTime(objDictionary.get("strFreeParkingEndDateTime"));
 					if(dtFreeEndFtr != null && dtFreeEndFtr.isAfter(dtPurchase) && intCurrentMeterTime == 0 && !strIncludePayment.equals("True"))
 					{
 						java.time.LocalDateTime dtEndFtr = dtFreeEndFtr.plusMinutes(Integer.parseInt(strMeterIncrementTime)+Integer.parseInt(strFreeTimeFirstPayment));
@@ -11105,8 +11115,10 @@ public class IOS_Common_Flutter
 					int intExpectedMeterMinutesFirst = intMeterRemainingTimeMinutes;
 					if(blnFreeStartCaps)
 					{
-						intExpectedMeterMinutesFirst = RateBlockPlanner.roundedMinutesUntil(dtFreeStartCap, dtNowFreeCap);
-						strEndTime = RateBlockPlanner.formatSessionTime(dtFreeStartCap);
+						// Meter ends a session cut short by free time on the last paid minute (free start - 1), e.g. free 12:07 -> session end 12:06
+						java.time.LocalDateTime dtEndCap = dtFreeStartCap.minusMinutes(1);
+						intExpectedMeterMinutesFirst = RateBlockPlanner.roundedMinutesUntil(dtEndCap, dtNowFreeCap);
+						strEndTime = RateBlockPlanner.formatSessionTime(dtEndCap);
 						Reporter.log("Free start caps the session: expected End Time "+strEndTime+" (free start "+dtFreeStartCap.format(RateBlockPlanner.DATE_TIME)+"), expected meter time "+intExpectedMeterMinutesFirst+" min (rounded)");
 					}
 					clsMeter.METER_ValidateExpectedMeterTime(objDictionary, null, intExpectedMeterMinutesFirst, "1");
