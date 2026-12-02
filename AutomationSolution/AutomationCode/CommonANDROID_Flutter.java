@@ -3625,7 +3625,7 @@ public class CommonANDROID_Flutter
 					java.time.LocalDateTime dtMaxEnd = dtPurchase.plusMinutes(Integer.parseInt(strMeterIncrementTime)+Integer.parseInt(strFreeTimeFirstPayment));
 					java.time.LocalDateTime dtEnd = (dtFreeStart != null && dtFreeStart.isAfter(dtPurchase) && dtFreeStart.isBefore(dtMaxEnd)) ? dtFreeStart : dtMaxEnd;
 					strEndTime = RateBlockPlanner.formatSessionTime(dtEnd);
-					intMeterRemainingTimeMinutes = RateBlockPlanner.roundedMinutesUntil(dtEnd, dtPurchase);
+					intMeterRemainingTimeMinutes = RateBlockPlanner.roundedMinutesUntil(dtEnd, dtPurchase) - 1;//Subtract Used Time
 					Reporter.log("ParkThenPay End Time from purchase: purchase="+RateBlockPlanner.formatSessionTime(dtPurchase)+", free start="+(dtFreeStart == null ? "null" : RateBlockPlanner.formatSessionTime(dtFreeStart))+", max end="+RateBlockPlanner.formatSessionTime(dtMaxEnd)+", expected end="+strEndTime+", remaining minutes="+intMeterRemainingTimeMinutes);
 					clsMeter.METER_ValidateExpectedMeterTime(objDictionary, null, intMeterRemainingTimeMinutes, "1");
 				}
