@@ -8782,6 +8782,7 @@ public class CommonANDROID_Flutter
      	int intPurchasedTime = Integer.parseInt(strMeterIncrementTime);
      	double dblTotalPayment = 0;
       	long startTime = System.currentTimeMillis();
+     	Instant dtFirstPurchase = null;//2028 timing fix: first purchase time captured before GlobalWait
      	String strStartTime = "";
      	int intTotalTimePurchased = 0;
       	while (intAddCounter < intCoinIncrementValue)
@@ -8793,12 +8794,14 @@ public class CommonANDROID_Flutter
 			{clsCommonMobile.SENTRYMOBILE_ValidateSubsequentPaymentDialogAndReturnParkingFee(objDictionary, androidDriver, strMeterNextRateCost);}
 			clsCommonMobile.PopulateScrollableListbox(objDictionary,androidDriver, "Review and Pay", "Select Payment Option", "FusionAI Mobile Account");
          	clsCommonMobile.ClickButton(objDictionary, androidDriver, "Review and Pay", "Proceed", 1);
-         	if (intAddCounter == 0){startTime = System.currentTimeMillis();}
+         	//if (intAddCounter == 0){startTime = System.currentTimeMillis();}//Replaced 2026-12-02: also capture dtFirstPurchase
+         	if (intAddCounter == 0){startTime = System.currentTimeMillis(); dtFirstPurchase = Instant.now().truncatedTo(ChronoUnit.MINUTES);}
          	//Wait For Parking Session Details
         	clsCommonMobile.GlobalWait(objDictionary, androidDriver, "Parking Sessions", "{TextExists} Parking Sessions~Parking Session Details", 80);
          	//Set Start and End Times 
          	SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, hh:mm a");
-         	if (intAddCounter == 0) {strStartTime = sdf.format(Date.from(Instant.now().truncatedTo(ChronoUnit.MINUTES)));}
+         	//if (intAddCounter == 0) {strStartTime = sdf.format(Date.from(Instant.now().truncatedTo(ChronoUnit.MINUTES)));}//Replaced 2026-12-02: start is the first purchase time, not the time after GlobalWait
+         	if (intAddCounter == 0) {strStartTime = sdf.format(Date.from(dtFirstPurchase));}
          	else{strStartTime = objDictionary.get("strParkingSessionStart");}
          	intTotalTimePurchased = intTotalTimePurchased + Integer.parseInt(strMeterIncrementTime);
          	String strEndTime = clsCommonMobile.AddTimeToExistingTime(strStartTime, String.valueOf(intTotalTimePurchased),"MMM dd, hh:mm a");
@@ -8813,6 +8816,9 @@ public class CommonANDROID_Flutter
         	clsMeter.METER_ValidateExpectedMeterTime(objDictionary, null, intPurchasedTime, "1");
     		String strActualRemainingTimeMinutes = objDictionary.get("strActualRemainingTimeMinutes");
     		intPurchasedTime = Integer.parseInt(strActualRemainingTimeMinutes);
+    		//Virtual meter does not count down; the app does. Subtract minutes elapsed since the first purchase (2026-12-02)
+    		long lngElapsedMinSinceFirstPurchase = Math.round((System.currentTimeMillis() - startTime) / 60000.0);
+    		objDictionary.put("strActualRemainingTimeMinutes", String.valueOf(Math.max(0, intPurchasedTime - lngElapsedMinSinceFirstPurchase)));
     		//Validate Parking Session
     		clsCommonMobile.SENTRYMOBILE_ValidateParkingSession(objDictionary,androidDriver,strStartTime,strEndTime, String.format("$ %.2f", dblTotalPayment));
     		intAddCounter++;
@@ -10375,6 +10381,9 @@ public class CommonANDROID_Flutter
         	//Validate Expected Meter Time
         	clsMeter.METER_ValidateExpectedMeterTime(objDictionary, null, intRemainingTime, "1");
     		String strActualRemainingTimeMinutes = objDictionary.get("strActualRemainingTimeMinutes");
+    		//Virtual meter does not count down; the app does. Subtract minutes elapsed since the first purchase (2026-12-02). strActualRemainingTimeMinutes (local) stays the un-adjusted value used for the next-iteration accumulation
+    		long lngElapsedMinSinceFirstPurchase = Math.round((System.currentTimeMillis() - startTime) / 60000.0);
+    		objDictionary.put("strActualRemainingTimeMinutes", String.valueOf(Math.max(0, Integer.parseInt(strActualRemainingTimeMinutes) - lngElapsedMinSinceFirstPurchase)));
     		//Validate Parking Session
     		clsCommonMobile.SENTRYMOBILE_ValidateParkingSession(objDictionary,androidDriver,strStartTime,strEndTime, String.format("$ %.2f", dblTotalPayment));
     		intAddCounter++;
