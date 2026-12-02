@@ -810,7 +810,7 @@ public class Android_TestCases_Flutter
 		//Click Sign Up
 		clsCommonMobile.ClickButton(objDictionary, androidDriver, "Sign Up", "Sign up",1);
 		String strSnackbarText = objDictionary.get("strSnackbarText");
-		if (strSnackbarText == "Registered Successfully")
+		if ("Registered Successfully".equals(strSnackbarText))
 		{
 			clsCommonMobile.UpdateErrorMessageWithPivotalData(objDictionary,androidDriver,"Unexpected message appeared on user Registration: "+strSnackbarText);
 		}

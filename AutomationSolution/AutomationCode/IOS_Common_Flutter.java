@@ -745,7 +745,7 @@ public class IOS_Common_Flutter
 		String strUnlockMax = "1";
 		clsCommonWeb.SENTRYLINK_ExitSpotSetMeterRateBlocksOpenMeterInBrowse(objDictionary, strMaximumDuration, strCoinTimePuchaseLimit, strFreeTimeFirstPayment, strMeterIncrementTime, strInitialGracePeriod, strViolationGracePeriod, strHandicapInitialGracePeriod, strHandicapViolationGrace, strNoParkingGrace,strSetImageSendBeforeViolation,strParkingShortSessionSec, strUnlockValue, strUnlockTime, strUnlockMax,"Local");
   		//ParkTP: Park Then Pay
-      	IOSDriver iosDriver = clsCommonMobile.SetMobileDriver(objDictionary, "SefntryMobile","True","Parker");
+      	IOSDriver iosDriver = clsCommonMobile.SetMobileDriver(objDictionary, "SentryMobile","True","Parker");
       	clsCommonMobile.SENTRYMOBILE_Open(objDictionary, iosDriver);
       	clsCommonMobile.SENTRYMOBILE_LoginOrRegisterWithRememberMeOffEmailIdWithoutCaps(objDictionary, iosDriver, "parker", strLicensePlateNumber, "Remind me later");
       	//ClickPermissionAlertButton
@@ -9502,7 +9502,6 @@ public class IOS_Common_Flutter
 				intMeterRemainingTimeMinutes = intMeterRemainingTimeMinutes + intRemainingFreeTimeMinutes + 1;
 				objDictionary.put("strRemainingFreeTimeMinutes", Integer.toString(intRemainingFreeTimeMinutes));
 				strEndTime = clsCommonMobile.AddTimeToExistingTime(strStartTime, String.valueOf(intMeterRemainingTimeMinutes),"MMM dd, hh:mm a");
-				System.out.println("MIH");
 		  	}
 		}
 		else
