@@ -14857,7 +14857,17 @@ public class CommonWeb {
 						try {return driver.findElement(By.xpath("//select[@ng-model='user.municipality_id']"));}
 						catch(Exception e) {return null;}
 					case "User Roles":
-						try {return driver.findElement(By.xpath("//select[@ng-model='role_to_add']"));}catch(Exception e) {return null;}
+					    try {
+					        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+					        WebElement selectElement = wait.until(ExpectedConditions.presenceOfElementLocated(By.xpath("//select[@ng-model='role_to_add']")));
+					        // Wait until it has options loaded
+					        wait.until(d -> {
+					            try {
+					                return new Select(selectElement).getOptions().size() > 0;
+					            } catch (Exception ex) {return false;}
+					        });
+					        return selectElement;
+					    } catch (Exception e) {return null;}
 					default:
 						UpdateErrorMessageWithPivotalData(objDictionary,null,"The Listbox (" + strListboxName + ") for the page (" + strPageName + ") had not been added-"+strMethodName,"Local");
 				}
@@ -15184,6 +15194,7 @@ public class CommonWeb {
 		}
 		return null;
 	}
+	
 	public String GetPageURL(Map<String, String> objDictionary,WebDriver driver, String strPageName)
 	{		
 		CommonWeb clsCommonWeb = new CommonWeb();
@@ -18808,14 +18819,18 @@ public class CommonWeb {
                 		}
 	                	break;
                 	case "InvalidEmailOrPassword":
-                		strActualWaitValue = strObjectValue2;
-                		objName = GetTextObj(objDictionary, driver, strWaitValue, strObjectValue2);
-                		if(objName != null)
-                		{
-	                		if(objName.getText().contains("Invalid email, phone number, or password."))//Invalid email, phone number, or password.
-	                		{strWaitObjects = "";strObjectValue2 = ""; intWaitTime = 30;return driver;}
-                		}
-	                	break;
+                	    strActualWaitValue = strObjectValue2;
+                	    objName = GetTextObj(objDictionary, driver, strWaitValue, strObjectValue2);
+                	    if (objName != null) {
+                	        String text = objName.getText();
+                	        if (text != null && text.contains("Invalid email, phone number, or password.")) {
+                	            strWaitObjects = "";
+                	            strObjectValue2 = "";
+                	            intWaitTime = 30;
+                	            return driver;
+                	        }
+                	    }
+                	    break;
                 	case "SignInSuccessfully":
                 		strActualWaitValue = strObjectValue2;
                 		objName = GetTextObj(objDictionary, driver, strWaitValue, strObjectValue2);

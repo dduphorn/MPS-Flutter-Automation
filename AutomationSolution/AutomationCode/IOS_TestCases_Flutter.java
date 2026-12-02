@@ -699,6 +699,31 @@ public class IOS_TestCases_Flutter
 		String strAssociatedBug = objDictionary.get("strAssociatedBug");if(strAssociatedBug == null){strAssociatedBug = "";}
 		if(!strAssociatedBug.equals("")){Reporter.log("<font color='Blue'>"+strAssociatedBug+"-This Test passed remove the AssociatedBug</font>");}
   	}
+  	
+  	@Test(priority=180,groups={"Smoke"})
+	public void I3021F_FTFP0_PS1_MP1_ES1_VPSH_VICAE_VIAC_WIFI_Disabled()
+	{
+		objDictionary.put("strAssociatedBug", "FLUTTERCA-259");
+		String strTestCaseName = new Object(){}.getClass().getEnclosingMethod().getName();
+		objDictionary.put("strTestCaseName", strTestCaseName);
+		objDictionary.put("strWIFI", "Disabled");
+		String strSpaceName = objDictionary.get("strMeterSpotName");
+		String strLicensePlateNumber = "0"+strSpaceName+"AA";
+		String strLicensePlateState = "Alabama";
+		objDictionary.put("strLicensePlateNumber", strLicensePlateNumber);
+		objDictionary.put("strLicensePlateState", strLicensePlateState);
+		//Remove all License Plate
+		HttpConnections clsHttpConnections = new HttpConnections();
+		clsHttpConnections.HTTPCONNECTIONS_DeleteAllParkerLicensePlates(objDictionary);
+		//Add License Plate
+		clsHttpConnections.POST_LicensePlate(objDictionary,"Parker", strLicensePlateNumber,strLicensePlateState);
+		IOS_Common_Flutter  clsCommonMobile = new IOS_Common_Flutter();
+		objDictionary.put("strLicensePlateNumber", strLicensePlateNumber);
+		clsCommonMobile.SENTRYMOBILE_3021F_FTFP0_PS1_MP1_ES1_VPSH_VICAE_VIAC_WIFI_Disabled(objDictionary, strLicensePlateNumber);
+		String strAssociatedBug = objDictionary.get("strAssociatedBug");if(strAssociatedBug == null){strAssociatedBug = "";}
+		if(!strAssociatedBug.equals("")){Reporter.log("<font color='Blue'>"+strAssociatedBug+"-This Test passed remove the AssociatedBug</font>");}
+	}
+  	
   	@Test(priority=190)
   	public void I3022F_VM_FTFP0_PS1_MP1_ES1_VPSH_VICAE_VIAC()
 	{
@@ -5432,31 +5457,7 @@ public class IOS_TestCases_Flutter
 			String strAssociatedBug = objDictionary.get("strAssociatedBug");if(strAssociatedBug == null){strAssociatedBug = "";}
 			if(!strAssociatedBug.equals("")){Reporter.log("<font color='Blue'>"+strAssociatedBug+"-This Test passed remove the AssociatedBug</font>");}
 		}
-
-	@Test(priority=180,groups={"Smoke"})
-		public void I3021F_FTFP0_PS1_MP1_ES1_VPSH_VICAE_VIAC_WIFI_Disabled()
-		{
-			objDictionary.put("strAssociatedBug", "FLUTTERCA-259");
-			String strTestCaseName = new Object(){}.getClass().getEnclosingMethod().getName();
-			objDictionary.put("strTestCaseName", strTestCaseName);
-			objDictionary.put("strWIFI", "Disabled");
-			String strSpaceName = objDictionary.get("strMeterSpotName");
-			String strLicensePlateNumber = "0"+strSpaceName+"AA";
-			String strLicensePlateState = "Alabama";
-			objDictionary.put("strLicensePlateNumber", strLicensePlateNumber);
-			objDictionary.put("strLicensePlateState", strLicensePlateState);
-			//Remove all License Plate
-			HttpConnections clsHttpConnections = new HttpConnections();
-			clsHttpConnections.HTTPCONNECTIONS_DeleteAllParkerLicensePlates(objDictionary);
-			//Add License Plate
-			clsHttpConnections.POST_LicensePlate(objDictionary,"Parker", strLicensePlateNumber,strLicensePlateState);
-			IOS_Common_Flutter  clsCommonMobile = new IOS_Common_Flutter();
-			objDictionary.put("strLicensePlateNumber", strLicensePlateNumber);
-			clsCommonMobile.SENTRYMOBILE_3021_FTFP0_PS1_MP1_ES1_VPSH_VICAE_VIAC(objDictionary, strLicensePlateNumber);
-			String strAssociatedBug = objDictionary.get("strAssociatedBug");if(strAssociatedBug == null){strAssociatedBug = "";}
-			if(!strAssociatedBug.equals("")){Reporter.log("<font color='Blue'>"+strAssociatedBug+"-This Test passed remove the AssociatedBug</font>");}
-		}
-
+	
 	@Test(priority=240) 
 		public void I3027F_FTFP0_PS1_PMT_ES1_VPSH_VICAE_VIAC()throws Exception
 		{
