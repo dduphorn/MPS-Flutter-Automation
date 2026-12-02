@@ -206,16 +206,16 @@ public class IOS_TestCases_Flutter
 		objDictionary.put("strAirplaneMode","Enabled");
 		//Open Android Device
 		IOSDriver iosdriver = clsCommonMobile.SetMobileDriver(objDictionary, "SentryMobile", "True", "Parker");
-		String strUserName = "ideleteuser1@gmail.com";objDictionary.put("strUserName", strUserName);
-		String strPassword = "IDeleteMe01!";
-		//Click Accept
+		clsCommonMobile.VerificationPointText(objDictionary, iosdriver, "Log in", "Please disable Airplane Mode to continue using the app", 1, "Value", "Please disable Airplane Mode to continue using the app");
+ 		//Click Accept
 		clsCommonMobile.ClickButton(objDictionary, iosdriver, "User Agreement", "Accept",1);
 		//Click Sign in
 		clsCommonMobile.ClickLink(objDictionary, iosdriver, "Log in", "Log in",1);
 		//Log In to CA
+		String strUserName = "ideleteuser1@gmail.com";objDictionary.put("strUserName", strUserName);
+		String strPassword = "IDeleteMe01!";
 		clsCommonMobile.PopulateAction(objDictionary, iosdriver, "Log in", "Populate Login", "{T} Email or Phone number|{T} Password",strUserName+"|"+strPassword);
  		clsCommonMobile.ClickButton(objDictionary, iosdriver, "Log in", "Log in",1);
- 		clsCommonMobile.VerificationPointText(objDictionary, iosdriver, "Log in", "Please disable Airplane Mode to continue using the app", 1, "Value", "Please disable Airplane Mode to continue using the app");
  		clsMeter.METER_SetMeterEndTime(objDictionary);
 		String strAssociatedBug = objDictionary.get("strAssociatedBug");if(strAssociatedBug == null){strAssociatedBug = "";}
 		if(!strAssociatedBug.equals("")){Reporter.log("<font color='Blue'>"+strAssociatedBug+"-This Test passed remove the AssociatedBug</font>");}
