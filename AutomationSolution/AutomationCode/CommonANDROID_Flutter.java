@@ -396,14 +396,14 @@ public class CommonANDROID_Flutter
   			{Reporter.log("<a style='color:Red' href=\"https://www.pivotaltracker.com/n/projects/980790/stories/"+strPivotalId+"\" target=\"_blank\">"+strPivotalId+"-"+strErrorMsg+"</a>");}
   			androiddriver.quit();
   			//RPSS: Remain Parked Short Session
-  	      	if(strRemainParkedShortSession.equals("True")){clsMeter.METER_MeterWaitWithMessage(objDictionary,15, "Error Remain Parked (15) seconds-Spot 1");}
+  	      	if(strRemainParkedShortSession.equals("True")){clsMeter.METER_MeterWaitWithMessage(objDictionary,5, "Error Remain Parked (5) seconds-Spot 1");}
   	      	Assert.fail(strPivotalId+"-"+strErrorMsg);
   		}
   		else
   		{
   			Reporter.log("<font color='red'>"+strErrorMsg+"</font>");
   			if(androiddriver != null){androiddriver.quit();}
-  			if(strRemainParkedShortSession.equals("True")){clsMeter.METER_MeterWaitWithMessage(objDictionary,15, "Error Remain Parked (15) seconds-Spot 1");}
+  			if(strRemainParkedShortSession.equals("True")){clsMeter.METER_MeterWaitWithMessage(objDictionary,5, "Error Remain Parked (5) seconds-Spot 1");}
   	  	    Assert.fail(strErrorMsg);
   		}
   	}
@@ -3497,7 +3497,7 @@ public class CommonANDROID_Flutter
      	{
      		clsCommonMobile.PopulateScrollableListbox(objDictionary,androidDriver, "Review and Pay", "Select Payment Option", "FusionAI Mobile Account");
      		clsCommonMobile.ClickButton(objDictionary, androidDriver, "Review and Pay", "Proceed", 1);
-     		
+     		clsCommonMobile.GlobalWait(objDictionary, androidDriver, "Parking Sessions", "{TextExists} Parking Sessions~Parking Session Details", 80);
      		String strAirplainModeEnabledAfterPayment = objDictionary.get("strAirplainModeEnabledAfterPayment");if (strAirplainModeEnabledAfterPayment == null) {strAirplainModeEnabledAfterPayment = "False";}
      		if(strAirplainModeEnabledAfterPayment.equals("True"))
      		{
@@ -3510,7 +3510,8 @@ public class CommonANDROID_Flutter
      	{
     		clsCommonMobile.PopulateScrollableListbox(objDictionary,androidDriver, "Review and Pay", "Select Payment Option", "Other Payment Options");
     		clsCommonMobile.ClickButton(objDictionary, androidDriver, "Review and Pay", "Proceed", 1);
-    		String strConditionalValue = clsCommonMobile.ConditionalStepButton(objDictionary, androidDriver, "Review and Pay", "More Payment Options", 1, "Exists", "");
+    		clsCommonMobile.GlobalWait(objDictionary, androidDriver, "Parking Sessions", "{TextExists} Parking Sessions~Parking Session Details", 80);
+     		String strConditionalValue = clsCommonMobile.ConditionalStepButton(objDictionary, androidDriver, "Review and Pay", "More Payment Options", 1, "Exists", "");
 			if(strConditionalValue.equals("True"))
 			{
 				clsCommonMobile.ClickButton(objDictionary, androidDriver, "Review and Pay", "More Payment Options", 1);
@@ -8736,6 +8737,8 @@ public class CommonANDROID_Flutter
 			clsCommonMobile.PopulateScrollableListbox(objDictionary,androidDriver, "Review and Pay", "Select Payment Option", "FusionAI Mobile Account");
          	clsCommonMobile.ClickButton(objDictionary, androidDriver, "Review and Pay", "Proceed", 1);
          	if (intAddCounter == 0){startTime = System.currentTimeMillis();}
+         	//Wait For Parking Session Details
+        	clsCommonMobile.GlobalWait(objDictionary, androidDriver, "Parking Sessions", "{TextExists} Parking Sessions~Parking Session Details", 80);
          	//Set Start and End Times 
          	SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, hh:mm a");
          	if (intAddCounter == 0) {strStartTime = sdf.format(Date.from(Instant.now().truncatedTo(ChronoUnit.MINUTES)));}
@@ -8745,7 +8748,7 @@ public class CommonANDROID_Flutter
       		String strTotalPayment = objDictionary.get("strTotalFee");
      		dblTotalPayment = dblTotalPayment + Double.parseDouble(strTotalPayment.replace("$", "").replace(" ", "").trim());
       		//Wait For Parking Session Details
-        	clsCommonMobile.GlobalWait(objDictionary, androidDriver, "Parking Sessions", "{TextExists} Parking Sessions~Parking Session Details", 80);
+        	//clsCommonMobile.GlobalWait(objDictionary, androidDriver, "Parking Sessions", "{TextExists} Parking Sessions~Parking Session Details", 80);
          	//Work Around For a Bug
         	clsCommonMobile.ClickButton(objDictionary, androidDriver, "Parking Sessions", "History", 1);
         	clsCommonMobile.ClickButton(objDictionary, androidDriver, "Parking Sessions", "Active", 1);

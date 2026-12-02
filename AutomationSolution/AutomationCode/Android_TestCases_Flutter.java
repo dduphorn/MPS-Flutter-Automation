@@ -475,7 +475,7 @@ public class Android_TestCases_Flutter
 		//Click Sign up
 		clsCommonMobile.ClickLink(objDictionary, androidDriver, "Login", "Sign up",1);
 		//Populate Phone Number
-		clsCommonMobile.PopulateAction(objDictionary, androidDriver, "Sign Up", "Populate Phone Number", "{T} Phone Number","9525581707");
+		clsCommonMobile.PopulateAction(objDictionary, androidDriver, "Sign Up", "Populate Phone Number", "{T} Phone Number","9525581708");
 		//Click Accept
 		clsCommonMobile.ClickButton(objDictionary, androidDriver, "Sign Up", "Next",1);
 		//Populate Sign Up
@@ -810,6 +810,10 @@ public class Android_TestCases_Flutter
 		//Click Sign Up
 		clsCommonMobile.ClickButton(objDictionary, androidDriver, "Sign Up", "Sign up",1);
 		String strSnackbarText = objDictionary.get("strSnackbarText");
+		if (strSnackbarText == "Registered Successfully")
+		{
+			clsCommonMobile.UpdateErrorMessageWithPivotalData(objDictionary,androidDriver,"Unexpected message appeared on user Registration: "+strSnackbarText);
+		}
 		//Sign Out
 		clsCommonMobile.NavigateToPageUsingMenuButtons(objDictionary,androidDriver, "Account");
  		clsCommonMobile.ClickLink(objDictionary, androidDriver, "Account", "Sign out", 1);
@@ -2582,7 +2586,7 @@ public class Android_TestCases_Flutter
 		Reporter.log("FTFP10: Free Time First Payment 10                                                                 ");
 		Reporter.log("FDON: Free Disconnect On                                                                           ");
 		Reporter.log("RTF: Rate To Free                                                                                  ");
-		Reporter.log("FTFP_gt_MBF_gt_MTIV: FreeTimeFirstPayment(10) > MinutesBeforeFree(10) > MeterTimeIncrementValue(5) ");
+		Reporter.log("FTFP_gt_MBF_gt_MTIV: FreeTimeFirstPayment(10) > MinutesBeforeFree(11) > MeterTimeIncrementValue(5) ");
 		Reporter.log("PS1: Park Spot 1                                                                                   ");
 		Reporter.log("MP1: Mobile Payment Spot 1                                                                         ");
 		Reporter.log("VMT: Validate Meter Time                                                                           ");
@@ -2603,7 +2607,7 @@ public class Android_TestCases_Flutter
 		String strNoParkingGrace = "1";
 		String strParkingShortSessionSec = "15";
 		String strSetImageSendBeforeViolation = "45";
-		String strMinutesBeforeFreeParking = "10";objDictionary.put("strMinutesBeforeFreeParking", strMinutesBeforeFreeParking);
+		String strMinutesBeforeFreeParking = "11";objDictionary.put("strMinutesBeforeFreeParking", strMinutesBeforeFreeParking);
 		String strFreeTimeMinutes = "120";objDictionary.put("strFreeTimeMinutes", strFreeTimeMinutes);
 		String strUnlockValue = "On";
 		String strUnlockTime = "1";
