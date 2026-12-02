@@ -1266,7 +1266,7 @@ public class CommonWeb {
   			else
   			{Reporter.log("<a style='color:Red' href=\"https://www.pivotaltracker.com/n/projects/980790/stories/"+strPivotalId+"\" target=\"_blank\">"+strPivotalId+"-"+strErrorMsg+"</a>");}
   			//RPSS: Remain Parked Short Session
-  	      	if(strRemainParkedShortSession.equals("True")){clsMeter.METER_MeterWaitWithMessage(objDictionary,15, "Error Remain Parked (15) seconds-Spot 1");}
+  	      	if(strRemainParkedShortSession.equals("True")){clsMeter.METER_MeterWaitWithMessage(objDictionary,5, "Error Remain Parked (5) seconds-Spot 1");}
   	      	Assert.fail(strPivotalId+"-"+strErrorMsg);
   	    }
   		else

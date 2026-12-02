@@ -566,7 +566,7 @@ public class IOS_Common_Flutter
   	    String strIOSPath = "";
   	    switch (strEnvironment) {
   	        case "QA":
-  	            strIOSPath = strUserDir + "/APP/MPS_Quality_" + strIOSDeviceName + "_" + strIOSVersion + ".ipa";
+  	            strIOSPath = strUserDir + "/APP/FusionAI_Quality_" + strIOSDeviceName + "_" + strIOSVersion + ".ipa";
   	            break;
   	        case "SG":
   	            strIOSPath = strUserDir + "/APP/FusionAI_Staging_" + strIOSDeviceName + "_" + strIOSVersion + ".ipa";

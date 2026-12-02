@@ -874,9 +874,18 @@ public class Android_TestCases_Flutter
 		CommonANDROID_Flutter  clsCommonMobile = new CommonANDROID_Flutter();
 		CommonWeb clsCommonWeb = new CommonWeb();
 		GlobalClass clsGlobal = new GlobalClass();
-		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
-		clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
-  		//Function Variables
+		String strEnvironment = objDictionary.get("strEnvironment");
+		if(strEnvironment.equals("QA"))
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "QAVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "QAVMeter4");
+		}
+		else
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		}
+		//Function Variables
 		String strSpaceName = objDictionary.get("strMeterSpotName");
 		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
 		String strLicensePlateState = "Alabama";
@@ -922,9 +931,17 @@ public class Android_TestCases_Flutter
 		String strSpaceName = objDictionary.get("strMeterSpotName");
 		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
 		objDictionary.put("strLicensePlateNumber", strLicensePlateNumber);
-		//Add License Plate
-		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
-		clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		String strEnvironment = objDictionary.get("strEnvironment");
+		if(strEnvironment.equals("QA"))
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "QAVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "QAVMeter4");
+		}
+		else
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		}
 		//Remove all License Plate
 		HttpConnections clsHttpConnections = new HttpConnections();
 		clsHttpConnections.HTTPCONNECTIONS_DeleteAllParkerLicensePlates(objDictionary);
@@ -963,8 +980,17 @@ public class Android_TestCases_Flutter
 		CommonWeb clsCommonWeb = new CommonWeb();
 		GlobalClass clsGlobal = new GlobalClass();
 		//Dictionary Variables
-  		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
-		clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		String strEnvironment = objDictionary.get("strEnvironment");
+		if(strEnvironment.equals("QA"))
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "QAVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "QAVMeter4");
+		}
+		else
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		}
   		//Function Variables
 		String strSpaceName = objDictionary.get("strMeterSpotName");
 		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
@@ -1028,8 +1054,17 @@ public class Android_TestCases_Flutter
 		CommonWeb clsCommonWeb = new CommonWeb();
 		GlobalClass clsGlobal = new GlobalClass();
 		//Dictionary Variables
-  		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
-		clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		String strEnvironment = objDictionary.get("strEnvironment");
+		if(strEnvironment.equals("QA"))
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "QAVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "QAVMeter4");
+		}
+		else
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		}
   		//Function Variables
 		String strSpaceName = objDictionary.get("strMeterSpotName");
 		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
@@ -1075,8 +1110,17 @@ public class Android_TestCases_Flutter
 		CommonWeb clsCommonWeb = new CommonWeb();
 		GlobalClass clsGlobal = new GlobalClass();
 		//Dictionary Variables
-  		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
-		clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		String strEnvironment = objDictionary.get("strEnvironment");
+		if(strEnvironment.equals("QA"))
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "QAVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "QAVMeter4");
+		}
+		else
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		}
   		//Function Variables
 		String strSpaceName = objDictionary.get("strMeterSpotName");
 		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
@@ -1299,8 +1343,17 @@ public class Android_TestCases_Flutter
 		CommonWeb clsCommonWeb = new CommonWeb();
 		GlobalClass clsGlobal = new GlobalClass();
 		//Dictionary Variables
-  		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
-		clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		String strEnvironment = objDictionary.get("strEnvironment");
+		if(strEnvironment.equals("QA"))
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "QAVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "QAVMeter4");
+		}
+		else
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		}
   		//Function Variables
 		String strSpaceName = objDictionary.get("strMeterSpotName");
 		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
@@ -1349,8 +1402,17 @@ public class Android_TestCases_Flutter
 		CommonWeb clsCommonWeb = new CommonWeb();
 		GlobalClass clsGlobal = new GlobalClass();
 		//Dictionary Variables
-		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
-		clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		String strEnvironment = objDictionary.get("strEnvironment");
+		if(strEnvironment.equals("QA"))
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "QAVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "QAVMeter4");
+		}
+		else
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		}
 		//Function Variables
 		String strSpaceName = objDictionary.get("strMeterSpotName");
 		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
@@ -1395,8 +1457,17 @@ public class Android_TestCases_Flutter
 		CommonWeb clsCommonWeb = new CommonWeb();
 		GlobalClass clsGlobal = new GlobalClass();
 		//Dictionary Variables
-		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
-		clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		String strEnvironment = objDictionary.get("strEnvironment");
+		if(strEnvironment.equals("QA"))
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "QAVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "QAVMeter4");
+		}
+		else
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		}
 		//Function Variables
 		String strSpaceName = objDictionary.get("strMeterSpotName");
 		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
@@ -1480,8 +1551,17 @@ public class Android_TestCases_Flutter
 		CommonWeb clsCommonWeb = new CommonWeb();
 		GlobalClass clsGlobal = new GlobalClass();
 		//Dictionary Variables
-		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
-		clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		String strEnvironment = objDictionary.get("strEnvironment");
+		if(strEnvironment.equals("QA"))
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "QAVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "QAVMeter4");
+		}
+		else
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		}
 		//Function Variables
 		String strSpaceName = objDictionary.get("strMeterSpotName");
 		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
@@ -1679,8 +1759,17 @@ public class Android_TestCases_Flutter
 		CommonWeb clsCommonWeb = new CommonWeb();
 		GlobalClass clsGlobal = new GlobalClass();
 		//Dictionary Variables
-  		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
-		clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		String strEnvironment = objDictionary.get("strEnvironment");
+		if(strEnvironment.equals("QA"))
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "QAVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "QAVMeter4");
+		}
+		else
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		}
   		//Function Variables
 		String strSpaceName = objDictionary.get("strMeterSpotName");
 		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
@@ -2065,8 +2154,17 @@ public class Android_TestCases_Flutter
 		CommonWeb clsCommonWeb = new CommonWeb();
 		GlobalClass clsGlobal = new GlobalClass();
 		//Dictionary Variables
-		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
-		clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		String strEnvironment = objDictionary.get("strEnvironment");
+		if(strEnvironment.equals("QA"))
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "QAVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "QAVMeter4");
+		}
+		else
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		}
 		//Function Variables
 		String strSpaceName = objDictionary.get("strMeterSpotName");
 		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
@@ -2185,8 +2283,17 @@ public class Android_TestCases_Flutter
 		CommonWeb clsCommonWeb = new CommonWeb();
 		GlobalClass clsGlobal = new GlobalClass();
 		//Dictionary Variables
-		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
-		clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		String strEnvironment = objDictionary.get("strEnvironment");
+		if(strEnvironment.equals("QA"))
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "QAVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "QAVMeter4");
+		}
+		else
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		}
 		//Function Variables
 		String strSpaceName = objDictionary.get("strMeterSpotName");
 		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
@@ -2230,8 +2337,17 @@ public class Android_TestCases_Flutter
   		CommonANDROID_Flutter  clsCommonMobile = new CommonANDROID_Flutter();
 		CommonWeb clsCommonWeb = new CommonWeb();
 		GlobalClass clsGlobal = new GlobalClass();
-		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
-		clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		String strEnvironment = objDictionary.get("strEnvironment");
+		if(strEnvironment.equals("QA"))
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "QAVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "QAVMeter4");
+		}
+		else
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		}
 		//Function Variables
 		String strSpaceName = objDictionary.get("strMeterSpotName");
 		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
@@ -2275,8 +2391,17 @@ public class Android_TestCases_Flutter
 		CommonANDROID_Flutter  clsCommonMobile = new CommonANDROID_Flutter();
 		CommonWeb clsCommonWeb = new CommonWeb();
 		GlobalClass clsGlobal = new GlobalClass();
-		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
-		clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		String strEnvironment = objDictionary.get("strEnvironment");
+		if(strEnvironment.equals("QA"))
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "QAVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "QAVMeter4");
+		}
+		else
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		}
 		//Function Variables
 		String strSpaceName = objDictionary.get("strMeterSpotName");
 		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();
@@ -2360,8 +2485,17 @@ public class Android_TestCases_Flutter
   		CommonANDROID_Flutter  clsCommonMobile = new CommonANDROID_Flutter();
 		CommonWeb clsCommonWeb = new CommonWeb();
 		GlobalClass clsGlobal = new GlobalClass();
-		objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
-		clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		String strEnvironment = objDictionary.get("strEnvironment");
+		if(strEnvironment.equals("QA"))
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "QAVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "QAVMeter4");
+		}
+		else
+		{
+			objDictionary.remove("strDeviceId");objDictionary.put("strDeviceId", "AVMeter4");
+			clsGlobal.GetMeterProperties(objDictionary, "AVMeter4");
+		}
 		//Function Variables
 		String strSpaceName = objDictionary.get("strMeterSpotName");
 		String strLicensePlateNumber = "F"+strSpaceName.toUpperCase();

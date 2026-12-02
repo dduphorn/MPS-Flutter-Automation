@@ -728,7 +728,7 @@ public class HttpConnections
   		switch (strEnvironment)
   		{
   			case "QA":
-  				strUrl= "http://quality.sentry-link.com/api/v1/tokens.json";
+  				strUrl= "https://quality.sentry-link.com/api/v1/tokens.json";
   				break;
   			case "SG":
   				strUrl= "https://staging.sentry-link.com/api/v1/tokens.json";
@@ -5592,7 +5592,7 @@ public class HttpConnections
   		switch (strEnvironment)
   		{
   			case "QA":
-  				strUrl = "http://quality.sentry-link.com/api/v1/tokens.json";
+  				strUrl = "https://"+strMunicipalitySubdomain+".quality.sentry-link.com/api/v1/mobile/parking_sessions/legacy_meter_status.json?zoneid=VirtualAutomationMeterGroup";
   				break;
   			case "SG":
   				strUrl = "https://"+strMunicipalitySubdomain+".staging.sentry-link.com/api/v1/mobile/parking_sessions/legacy_meter_status.json?zoneid=VirtualAutomationMeterGroup";
@@ -6225,8 +6225,8 @@ public class HttpConnections
 	        switch (strEnvironment)
 	  		{
 	  			case "QA":
-	  				strUrl = "http://sentrylink.staging.sentry-link.com/api/v1/parking_sessions/"+strParkingSessionId+"/end_session.json";
-	  				break;
+	  				strUrl = "https://"+strMunicipalitySubdomain+".quality.sentry-link.com/api/v1/parking_sessions/"+strParkingSessionId+"/end_session.json";
+	  		  		break;
 	  			case "SG":
 	  				strUrl= "https://"+strMunicipalitySubdomain+".staging.sentry-link.com/api/v1/parking_sessions/"+strParkingSessionId+"/end_session.json";
 	  				break;
@@ -6289,8 +6289,8 @@ public class HttpConnections
         String strMunicipalitySubdomain = objDictionary.get("strMunicipalitySubdomain");
         switch (strEnvironment)
   		{
-  			case "QA":
-  				strUrl = "http://sentrylink.staging.sentry-link.com/api/v1/parking_sessions.json";
+      		case "QA":
+  				strUrl = "https://" + strMunicipalitySubdomain + ".quality.sentry-link.com/api/v1/parking_sessions.json";
   				break;
   			case "SG":
   				strUrl= "https://"+strMunicipalitySubdomain+".staging.sentry-link.com/api/v1/parking_sessions.json";
