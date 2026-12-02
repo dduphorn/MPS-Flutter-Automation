@@ -12223,9 +12223,31 @@ public class CommonWeb {
 		{
 		    if (objTextField != null)
 		    {
-	    		try{objTextField.clear();}
-		    	catch(Exception e){Reporter.log("Unable to Clear the Textfield ("+strObjectName+") on Page ("+strPageName+")");}
+		    	// Wait until a displayed field is clickable. Hidden/non-displayed fields skip the wait
+		    	// so existing readonly or hidden populate paths are not delayed or failed.
+		    	try
+		    	{
+		    		if (objTextField.isDisplayed())
+		    		{
+		    			WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+		    			wait.ignoring(StaleElementReferenceException.class);
+		    			objTextField = wait.until(ExpectedConditions.elementToBeClickable(objTextField));
+		    		}
+		    	}
+		    	catch (StaleElementReferenceException e)
+		    	{objTextField = GetTextFieldObj(objDictionary,driver,strPageName,strObjectName);}
+		    	catch (Exception e) {} // keep the already-found element if it is not "clickable"
+		    	if (objTextField == null)
+		    	{UpdateErrorMessageWithPivotalData(objDictionary,null,"The Textfield (" + strObjectName + ")  did not exist-"+strMethodName,"Local");}
+		    	else
+		    	{
+		    	boolean blnTextfieldPopulated = false;
+		    	for (int intTextfieldAttempt = 1; intTextfieldAttempt <= 2 && !blnTextfieldPopulated; intTextfieldAttempt++)
+		    	{
 	    		try{
+	    			try{objTextField.clear();}
+		    		catch(StaleElementReferenceException e){throw e;}
+		    		catch(Exception e){Reporter.log("Unable to Clear the Textfield ("+strObjectName+") on Page ("+strPageName+")");}
 	    			Actions actions = new Actions(driver);
 		        	// Move to the element
 		        	actions.moveToElement(objTextField).perform();
@@ -12235,8 +12257,22 @@ public class CommonWeb {
 		        		try {Thread.sleep(500);}catch (Exception e) {}
 		        		actions.sendKeys(Keys.TAB).perform();
 		        	}
+		        	blnTextfieldPopulated = true;
 		        }
-        		catch(Exception e){UpdateErrorMessageWithPivotalData(objDictionary,driver,"The Textfield (" + strObjectName + ")  did not exist-"+strMethodName,"Local");}
+	        		catch(StaleElementReferenceException e)
+	        		{
+	        			if (intTextfieldAttempt == 1)
+	        			{
+	        				objTextField = GetTextFieldObj(objDictionary,driver,strPageName,strObjectName);
+	        				if (objTextField == null)
+	        				{UpdateErrorMessageWithPivotalData(objDictionary,null,"The Textfield (" + strObjectName + ")  did not exist-"+strMethodName,"Local"); break;}
+	        				continue;
+	        			}
+	        			UpdateErrorMessageWithPivotalData(objDictionary,driver,"The Textfield (" + strObjectName + ") was not interactable: " + e.getClass().getSimpleName() + " " + e.getMessage() + "-"+strMethodName,"Local");
+	        		}
+        		//catch(Exception e){UpdateErrorMessageWithPivotalData(objDictionary,driver,"The Textfield (" + strObjectName + ")  did not exist-"+strMethodName,"Local");}
+        		catch(Exception e){UpdateErrorMessageWithPivotalData(objDictionary,driver,"The Textfield (" + strObjectName + ") was not interactable: " + e.getClass().getSimpleName() + " " + e.getMessage() + "-"+strMethodName,"Local");}
+		    	}
 		    	if (strTextfieldPopulateType == "TextFieldWithAutoSuggest")
 		    	{
 		    		//Scroll To Textfield
@@ -12248,6 +12284,7 @@ public class CommonWeb {
 		    		{UpdateErrorMessageWithPivotalData(objDictionary,null,"Unable To Click Textfield (" + strObjectName + ") -"+strMethodName,"Local");}
 		    		strTextfieldPopulateType = "";
 		    	}
+		    	} // end else objTextField still present after clickable wait
 		    }
 		    else
 		    {UpdateErrorMessageWithPivotalData(objDictionary,null,"The Textfield (" + strObjectName + ")  did not exist-"+strMethodName,"Local");}
@@ -17151,9 +17188,24 @@ public class CommonWeb {
 					case "Start Time":
 						try { return driver.findElement(By.id("inputStartTime"));}catch(Exception e) {return null;}
 					case "Rate Block Name":
+						// Old presence wait kept for reference: it returned the first #inputName in the DOM,
+						// including a leftover hidden field after Save Rate Block.
+						//try {
+						//    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
+						//    return wait.until(ExpectedConditions.presenceOfElementLocated(By.id("inputName")));
+						//} catch (Exception e) {
+						//    return null;
+						//}
 						try {
 						    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(15));
-						    return wait.until(ExpectedConditions.presenceOfElementLocated(By.id("inputName")));
+						    wait.ignoring(StaleElementReferenceException.class);
+						    return wait.until(d -> {
+						        for (WebElement el : d.findElements(By.xpath("//input[@id='inputName' or @ng-model='rate_block.name']")))
+						        {
+						            try { if (el.isDisplayed() && el.isEnabled()) { return el; } } catch (StaleElementReferenceException e) {}
+						        }
+						        return null;
+						    });
 						} catch (Exception e) {
 						    return null;
 						}
