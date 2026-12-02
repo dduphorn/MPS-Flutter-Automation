@@ -83,7 +83,7 @@ public class GlobalClass
 		{ 
 			case "darinduphorn":
 				strAppiumPort = "6666";
-				if(strHeadless == null) {props.setProperty("Headless", "False");}
+				if(strHeadless == null) {props.setProperty("Headless", "True");}
 				objDictionary.put("strEnableAllImages", "False");
 				objDictionary.put("strValidateImageFlag", "False");
 				GetMeterProperties(objDictionary, strDeviceId);
