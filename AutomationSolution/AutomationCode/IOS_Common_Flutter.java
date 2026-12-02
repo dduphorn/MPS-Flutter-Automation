@@ -8956,6 +8956,7 @@ public class IOS_Common_Flutter
 	    //Select Payment Option and Pay
 	 	clsCommonMobile.PopulateScrollableListbox(objDictionary,iosDriver, "Review and Pay", "Select Payment Option", "FusionAI Mobile Account");
 	 	clsCommonMobile.ClickButton(objDictionary, iosDriver, "Review and Pay", "Proceed", 1);
+	 	java.time.LocalDateTime dtSubsequentPurchase = java.time.LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES);
 		String strStartTime = objDictionary.get("strParkingSessionStart");//SENTRYMOBILE_PurchaseMeterTimeParkThenPay
 		String strMeterIncrementTime = objDictionary.get("strMeterIncrementTime");
 		int intPurchasedTime = Integer.parseInt(strMeterIncrementTime) * 2;
@@ -9010,7 +9011,20 @@ public class IOS_Common_Flutter
 						intMeterRemainingTimeMinutes = intMeterRemainingTimeMinutes + intRemainingFreeTimeMinutes;
 						objDictionary.put("strRemainingFreeTimeMinutes", Integer.toString(intRemainingFreeTimeMinutes));
 						String strPurchaseTime = objDictionary.get("strPurchaseTime");
-						strEndTime = clsCommonMobile.AddTimeToExistingTime(strPurchaseTime, String.valueOf(intMeterRemainingTimeMinutes),"MMM dd, hh:mm a");
+						// FTR after BMT: End Time = free end + total paid minutes (increment + FTFP + increment, same sum as intMeterRemainingTimeMinutes before remaining free is added). Original line kept as fallback.
+						// strEndTime = clsCommonMobile.AddTimeToExistingTime(strPurchaseTime, String.valueOf(intMeterRemainingTimeMinutes),"MMM dd, hh:mm a");
+						java.time.LocalDateTime dtFreeEndSub = RateBlockPlanner.parseDateTime(objDictionary.get("strFreeParkingEndDateTime"));
+						if(dtFreeEndSub != null && dtFreeEndSub.isAfter(dtSubsequentPurchase) && !strIncludePayment.equals("True"))
+						{
+							int intTotalPaidMinutes = Integer.parseInt(strMeterIncrementTime) + Integer.parseInt(strFreeTimeFirstPayment) + Integer.parseInt(strMeterIncrementTime);
+							strEndTime = RateBlockPlanner.formatSessionTime(dtFreeEndSub.plusMinutes(intTotalPaidMinutes));
+							Reporter.log("FTR subsequent payment End Time from free end: second purchase="+RateBlockPlanner.formatSessionTime(dtSubsequentPurchase)+", free end="+RateBlockPlanner.formatSessionTime(dtFreeEndSub)+", total paid minutes="+intTotalPaidMinutes+", expected end="+strEndTime);
+						}
+						else
+						{
+							strEndTime = clsCommonMobile.AddTimeToExistingTime(strPurchaseTime, String.valueOf(intMeterRemainingTimeMinutes),"MMM dd, hh:mm a");
+							Reporter.log("FTR subsequent payment End Time fallback (free end missing/passed): second purchase="+RateBlockPlanner.formatSessionTime(dtSubsequentPurchase)+", free end="+(dtFreeEndSub == null ? "null" : RateBlockPlanner.formatSessionTime(dtFreeEndSub))+", expected end="+strEndTime);
+						}
 						System.out.println("MIH");
 					}
 					else
@@ -10993,7 +11007,9 @@ public class IOS_Common_Flutter
     		}
       	}
      	//Set Start and End Times
-     	String strPurchaseTime = sdf.format(Date.from(Instant.now().truncatedTo(ChronoUnit.MINUTES)));
+     	java.time.LocalDateTime dtPurchase = java.time.LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES);
+     	// String strPurchaseTime = sdf.format(Date.from(Instant.now().truncatedTo(ChronoUnit.MINUTES)));
+     	String strPurchaseTime = RateBlockPlanner.formatSessionTime(dtPurchase);
      	objDictionary.put("strPurchaseTime", strPurchaseTime);
   	 	String strEndTime = clsCommonMobile.AddTimeToExistingTime(strPurchaseTime, strMeterIncrementTime,"MMM dd, hh:mm a");
   		//Copy Parking Session results to results
@@ -11058,7 +11074,20 @@ public class IOS_Common_Flutter
 					objDictionary.put("strRemainingFreeTimeMinutes", Integer.toString(intRemainingFreeTimeMinutes));
 					clsMeter.METER_ValidateExpectedMeterTime(objDictionary, null, intMeterRemainingTimeMinutes, "1");
 					String strActualRemainingTimeMinutes = objDictionary.get("strActualRemainingTimeMinutes");
-					strEndTime = clsCommonMobile.AddTimeToExistingTime(strPurchaseTime, strActualRemainingTimeMinutes,"MMM dd, hh:mm a");
+					// FTR first payment: End Time = free end + increment + FTFP (fixed times; no now() after the GlobalWait). Original line kept as fallback.
+					// strEndTime = clsCommonMobile.AddTimeToExistingTime(strPurchaseTime, strActualRemainingTimeMinutes,"MMM dd, hh:mm a");
+					java.time.LocalDateTime dtFreeEndFtr = RateBlockPlanner.parseDateTime(objDictionary.get("strFreeParkingEndDateTime"));
+					if(dtFreeEndFtr != null && dtFreeEndFtr.isAfter(dtPurchase) && intCurrentMeterTime == 0 && !strIncludePayment.equals("True"))
+					{
+						java.time.LocalDateTime dtEndFtr = dtFreeEndFtr.plusMinutes(Integer.parseInt(strMeterIncrementTime)+Integer.parseInt(strFreeTimeFirstPayment));
+						strEndTime = RateBlockPlanner.formatSessionTime(dtEndFtr);
+						Reporter.log("FTR first payment End Time from free end: purchase="+RateBlockPlanner.formatSessionTime(dtPurchase)+", free end="+RateBlockPlanner.formatSessionTime(dtFreeEndFtr)+", increment="+strMeterIncrementTime+", FTFP="+strFreeTimeFirstPayment+", expected end="+strEndTime);
+					}
+					else
+					{
+						strEndTime = clsCommonMobile.AddTimeToExistingTime(strPurchaseTime, strActualRemainingTimeMinutes,"MMM dd, hh:mm a");
+						Reporter.log("FTR first payment End Time fallback (free end missing/passed or existing meter time): purchase="+RateBlockPlanner.formatSessionTime(dtPurchase)+", free end="+(dtFreeEndFtr == null ? "null" : RateBlockPlanner.formatSessionTime(dtFreeEndFtr))+", expected end="+strEndTime);
+					}
 				}
 				else
 				{
