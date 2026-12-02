@@ -848,7 +848,14 @@ public class CommonANDROID_Flutter
 	        }
 	        clearStaleDeviceSession(strAndroidUdid, appPackage, objDictionary.get("strSystemPort"), objDictionary.get("strMjpegServerPort"));
 
-	        androidDriver = new AppiumDriver(serverUrl, options);
+	        try {
+	            androidDriver = new AppiumDriver(serverUrl, options);
+	        } catch (Exception firstError) {
+	            System.err.println("Session creation failed on " + strAndroidUdid + ", retrying once: " + firstError.getMessage());
+	            Reporter.log("Appium session creation failed (attempt 1): " + firstError.getMessage());
+	            try { Thread.sleep(5000); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); }
+	            androidDriver = new AppiumDriver(serverUrl, options);
+	        }
 	        System.out.println("Session created successfully on " + strAndroidUdid + "!");
 
 	        try {
@@ -879,7 +886,8 @@ public class CommonANDROID_Flutter
 	    } catch (Exception e) {
 	        System.err.println("Failed to initialize driver:");
 	        e.printStackTrace();
-	        return null;
+	        Reporter.log("<font color='red'>Sentry Mobile failed to load on " + strAndroidUdid + " (APK " + fullApkPath + "): " + e.getMessage() + "</font>");
+	        throw new RuntimeException("Sentry Mobile failed to load on " + strAndroidUdid + ": " + e.getMessage(), e);
 	    }
 
 	    if (!"PEO".equals(strApplication)) {
