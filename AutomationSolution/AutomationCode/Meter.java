@@ -10281,6 +10281,20 @@ public class Meter
 			while ((s = stdError.readLine()) != null) {strErrorMessage = s;}
 			if(!strErrorMessage.equals(""))
 			{
+				// An SSH Permission denied must not fail AfterMethod, or TestNG skips the rest of the suite.
+				if(strErrorMessage.contains("Permission denied"))
+				{
+					String strWarning = "WARNING: Meter log copy skipped due to SSH Permission denied for host ("+strLocalHost+"): "+strErrorMessage+"-"+strMethodName;
+					System.out.println(strWarning);
+					Reporter.log("<font color='orange'>"+strWarning+"</font>");
+					return;
+				}
+//				if(!strErrorMessage.contains("scp"))
+//				{
+//					System.out.println(strErrorMessage+"-"+strMethodName);
+//					UpdateErrorMessageWithPivotalData(objDictionary,driver,strErrorMessage+"-"+strMethodName);
+//				}
+//				return;
 				if(!strErrorMessage.contains("scp"))
 				{
 					System.out.println(strErrorMessage+"-"+strMethodName);
