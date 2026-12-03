@@ -5389,6 +5389,7 @@ public class CommonWeb {
   		String strMunicipality = objDictionary.get("strMunicipality");
   		//Check if user account status is Deleted
   		HttpConnections clsHttpConnections = new HttpConnections();
+  		//ideleteuser3@gmail.com //IDeleteMe!01
   		clsCommonWeb.PopulateAction(objDictionary, driver, "Login", "Populate Login", "{T} Email|{T} Password", strUserName+"|"+strPassword);
 		clsCommonWeb.ClickButton(objDictionary, driver, "Login", "Sign in",1,"Local");
 		String strConditional = clsCommonWeb.ConditionalStepText(objDictionary, driver, "Login", "UserIsDeleted", 1, "Exists", "");
@@ -5437,17 +5438,21 @@ public class CommonWeb {
 		  		 	clsCommonWeb.VerificationPointText(objDictionary, driver, "Approved Users", "SuccessAlertMessage",1, "Contains","User was successfully created.");
 		 			clsCommonWeb.PopulateAction(objDictionary, driver, "Approved Users", "Populate User Search", "{T} Email", strUserName);
 			 		clsCommonWeb.ClickButton(objDictionary, driver, "Approved Users", "Search", 1,"Local");
-			 		clsCommonWeb.ClickLink(objDictionary, driver, "Approved Users", "Edit", 1);
-			 		clsCommonWeb.PopulateAction(objDictionary, driver, "EditUser", "Populate User Role", "{L} User Roles", "parker");
-			 		clsCommonWeb.ClickButton(objDictionary, driver, "EditUser", "Add",1,"Local");
-			 		clsCommonWeb.ClickButton(objDictionary, driver, "EditUser", "Save User",1,"Local");
-			 		clsCommonWeb.VerificationPointText(objDictionary, driver, "Edit Users", "UpdatedTheUser",1, "Contains","Updated the User.");
-			 		clsCommonWeb.ClickButton(objDictionary, driver, "EditUser", "Back",1,"Local");
-			 		clsCommonWeb.PopulateAction(objDictionary, driver, "Approved Users", "Populate User Search", "{T} Email", strUserName);
-		  		 	clsCommonWeb.ClickButton(objDictionary, driver, "Approved Users", "Search", 1,"Local");
+			 		clsCommonWeb.ClickLink(objDictionary, driver, "Approved Users", "Delete", 1);
+			 		
+			 		//Old Code
+//			 		clsCommonWeb.ClickLink(objDictionary, driver, "Approved Users", "Edit", 1);
+//			 		clsCommonWeb.PopulateAction(objDictionary, driver, "EditUser", "Populate User Role", "{L} User Roles", "parker");
+//			 		clsCommonWeb.ClickButton(objDictionary, driver, "EditUser", "Add",1,"Local");
+//			 		clsCommonWeb.ClickButton(objDictionary, driver, "EditUser", "Save User",1,"Local");
+//			 		clsCommonWeb.VerificationPointText(objDictionary, driver, "Edit Users", "UpdatedTheUser",1, "Contains","Updated the User.");
+//			 		clsCommonWeb.ClickButton(objDictionary, driver, "EditUser", "Back",1,"Local");
+//			 		clsCommonWeb.PopulateAction(objDictionary, driver, "Approved Users", "Populate User Search", "{T} Email", strUserName);
+//		  		 	clsCommonWeb.ClickButton(objDictionary, driver, "Approved Users", "Search", 1,"Local");
 		 		}
 	 		}
   		}
+		try {Thread.sleep(1000);}catch (Exception e) {}
 		driver.quit();
   	}
 	public void SENTRYLINK_DeleteFreeRateBlock(Map<String, String> objDictionary)
@@ -14147,18 +14152,24 @@ public class CommonWeb {
 				switch (strLinkName)
 				{
 					case "Delete":
-						try { return driver.findElement(By.xpath("//a[@ng-click='destroy_user(user)']"));}
-						catch(Exception e) {return null;}
+						try {
+						    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
+						    return wait.until(ExpectedConditions.presenceOfElementLocated(By.xpath("//a[@ng-click='destroy_user(user)']")));
+						} 
+						catch (Exception e) {return null;}
 					case "Edit":
 						 try 
 						 {
-					        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10)); // Adjust timeout as needed
+					        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5)); // Adjust timeout as needed
 					        return wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//a[contains(text(),'" + strLinkName + "')]")));
 						 } 
 						 catch (Exception e) {return null;}
 					case "Undelete":
-						try { return driver.findElement(By.xpath("//a[@ng-click='restore_user(user)']"));}
-						catch(Exception e) {return null;}
+						try {
+						    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
+						    return wait.until(ExpectedConditions.presenceOfElementLocated(By.xpath("//a[@ng-click='restore_user(user)']")));
+						} 
+						catch (Exception e) {return null;}
 					case "Unlock":
 						try {return driver.findElement(By.xpath("//a[contains(text(),'" + strLinkName +"')]"));}
 						catch(Exception f) {return null;}

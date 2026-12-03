@@ -802,7 +802,8 @@ public class Android_TestCases
 		//Function Variables
 		String strUserName = "adeleteuser3@gmail.com";
 		String strPassword = "ADeleteMe!01";
-		//Open Consumer Application
+		clsCommonWeb.SENTRYLINK_DestroyUser2(objDictionary, strUserName, strPassword);
+  		//Open Consumer Application
 		threadDriver =clsCommonWeb.SetDriverBrowser(strBrowser, strRemotePath, objDictionary);
 		WebDriver driver = getDriver();
 		clsCommonWeb.SENTRYLINK_OpenLoginPage(objDictionary, driver);
@@ -850,7 +851,8 @@ public class Android_TestCases
 		//Function Variables
 		String strUserName = "adeleteuser3@gmail.com";
 		String strPassword = "ADeleteMe!01";
-		//Open Consumer Application
+		clsCommonWeb.SENTRYLINK_DestroyUser2(objDictionary, strUserName, strPassword);
+  		//Open Consumer Application
 		threadDriver =clsCommonWeb.SetDriverBrowser(strBrowser, strRemotePath, objDictionary);
 		WebDriver driver = getDriver();
 		clsCommonWeb.SENTRYLINK_OpenLoginPage(objDictionary, driver);

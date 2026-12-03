@@ -813,9 +813,17 @@ public class CommonANDROID_Flutter
 	    options.setCapability("appium:forceAppLaunch", true);
 
 	    // A second phone must not reuse 8200. That forward belongs to the first session, and taking it closes that app.
-	    if (objDictionary.containsKey("strSystemPort")) {
-	        options.setSystemPort(Integer.parseInt(objDictionary.get("strSystemPort").trim()));
+	    // Assign a fixed UiAutomator2 systemPort per device (8200-8299) when the suite does not set one.
+	    // Appium otherwise scans that range and fails when stale adb forwards fill it after crashed or breakpoint sessions.
+	    // if (objDictionary.containsKey("strSystemPort")) {
+	    //     options.setSystemPort(Integer.parseInt(objDictionary.get("strSystemPort").trim()));
+	    // }
+	    String strSystemPort = objDictionary.get("strSystemPort");
+	    if (strSystemPort == null || strSystemPort.trim().isEmpty()) {
+	        strSystemPort = String.valueOf(systemPortForDevice(strAndroidUdid));
+	        objDictionary.put("strSystemPort", strSystemPort);
 	    }
+	    options.setSystemPort(Integer.parseInt(strSystemPort.trim()));
 	    if (objDictionary.containsKey("strMjpegServerPort")) {
 	        options.setMjpegServerPort(Integer.parseInt(objDictionary.get("strMjpegServerPort").trim()));
 	    }
@@ -1102,6 +1110,19 @@ public class CommonANDROID_Flutter
             System.err.println("Failed to set up device environment: " + e.getMessage());
         }
     }
+	private int systemPortForDevice(String udid) {
+	    if (udid == null || udid.trim().isEmpty()) {
+	        return 8200;
+	    }
+	    switch (udid.trim()) {
+	        case "R5CT71MQ5YT":
+	            return 8210; // MacBook Galaxy
+	        case "R5CT71MQ2MM":
+	            return 8211; // Mac Mini 2 Galaxy
+	        default:
+	            return 8200 + (int) (Math.abs((long) udid.trim().hashCode()) % 100);
+	    }
+	}
 	private void clearStaleDeviceSession(String strAndroidUdid, String appPackage, String systemPort, String mjpegPort) {
 	    String adbPath = adbBinaryPath();
 	    // A crashed session leaves the app running and keeps this phone's adb forward. The next launch then succeeds without bringing the app up.

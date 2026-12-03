@@ -402,7 +402,10 @@ public class IOS_Common_Flutter
 		}
    		switch (strErrorMsg)
    		{	
-	   		case "The Text (Error Message) with index (1) did not contain (Unable to create User. Please contact support.) - actual value (Failed to save user record or to assign Parker role)":
+   			//QA
+   			case "The Text (Error Message) with index (1) did not contain (Unable to create User. Please contact support.) - actual value (Failed to save the record)":
+	    	//SG
+   			case "The Text (Error Message) with index (1) did not contain (Unable to create User. Please contact support.) - actual value (Failed to save user record or to assign Parker role)":
 	    		strPivotalId = "SL-8009";Reporter.log(strErrorMsg);
 				strPivotalPath = "https://mpspark.atlassian.net/browse/SL-8009";
 				strErrorMsg = "When a user is in Deleted status and a Parker attempts to create an account, an unexpected error message appears";

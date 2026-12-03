@@ -612,7 +612,8 @@ public class IOS_TestCases_Flutter
 		//Function Variables
 		String strUserName = "ideleteuser3@gmail.com";
 		String strPassword = "IDeleteMe!01";
-		//Open Consumer Application
+		clsCommonWeb.SENTRYLINK_DestroyUser2(objDictionary, strUserName, strPassword);
+  		//Open Consumer Application
 		threadDriver =clsCommonWeb.SetDriverBrowser(strBrowser, strRemotePath, objDictionary);
 		WebDriver driver = getDriver();
 		clsCommonWeb.SENTRYLINK_OpenLoginPage(objDictionary, driver);
@@ -645,7 +646,7 @@ public class IOS_TestCases_Flutter
   	@Test(priority=140)
   	public void I3017F_CreateAndDeleteUser_AttemptLoginWithDeletedUser_Flutter()
 	{
-		objDictionary.put("strMobileDeviceType", "ANDROID");
+		objDictionary.put("strMobileDeviceType", "IOS");
 		CommonWeb clsCommonWeb = new CommonWeb();
 		IOS_Common_Flutter clsCommonMobile = new IOS_Common_Flutter();
 		Meter clsMeter = new Meter();
@@ -662,7 +663,8 @@ public class IOS_TestCases_Flutter
 		//Function Variables
 		String strUserName = "ideleteuser3@gmail.com";
 		String strPassword = "IDeleteMe!01";
-		//Open Consumer Application
+		clsCommonWeb.SENTRYLINK_DestroyUser2(objDictionary, strUserName, strPassword);
+  		//Open Consumer Application
 		threadDriver =clsCommonWeb.SetDriverBrowser(strBrowser, strRemotePath, objDictionary);
 		WebDriver driver = getDriver();
 		clsCommonWeb.SENTRYLINK_OpenLoginPage(objDictionary, driver);
