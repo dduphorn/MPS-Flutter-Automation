@@ -809,8 +809,9 @@ public class Android_TestCases_Flutter
 		clsCommonMobile.PopulateAction(objDictionary, androidDriver, "Sign Up", "Populate Register", "{T} First Name|{T} Last Name|{T} Email Id|{T} Password|{T} Confirm Password","Delete|User|"+strUserName+"|"+strPassword+"|"+strPassword+"");
 		//Click Sign Up
 		clsCommonMobile.ClickButton(objDictionary, androidDriver, "Sign Up", "Sign up",1);
+		//This will fail if phone has doesn't have service setup need to add code to handle that.
 		String strSnackbarText = objDictionary.get("strSnackbarText");
-		if ("Registered Successfully".equals(strSnackbarText))
+		if (!strSnackbarText.equals("Registered Successfully"))
 		{
 			clsCommonMobile.UpdateErrorMessageWithPivotalData(objDictionary,androidDriver,"Unexpected message appeared on user Registration: "+strSnackbarText);
 		}
