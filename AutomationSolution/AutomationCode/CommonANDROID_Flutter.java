@@ -9036,6 +9036,7 @@ public class CommonANDROID_Flutter
      	int intUsedTime = 0;
      	DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("MMM dd, hh:mm a");
      	int intMeterIncrementTime = Integer.parseInt(strMeterIncrementTime);
+		Instant dtLastPurchase = null;//A2030F: End Time is anchored to the latest purchase, not the first
 		while (intAddCounter < intCoinIncrementValue)
 		{
 			clsCommonMobile.VerificationPointText(objDictionary, androidDriver, "Choose Parking Duration", "Choose Parking Duration", 1, "Exists", "");
@@ -9046,6 +9047,7 @@ public class CommonANDROID_Flutter
 			{clsCommonMobile.SENTRYMOBILE_ValidateSubsequentPaymentDialogAndReturnParkingFee(objDictionary, androidDriver, strMeterNextRateCost);}
 			clsCommonMobile.PopulateScrollableListbox(objDictionary,androidDriver, "Review and Pay", "Select Payment Option", "FusionAI Mobile Account");
          	clsCommonMobile.ClickButton(objDictionary, androidDriver, "Review and Pay", "Proceed", 1);
+			dtLastPurchase = Instant.now().truncatedTo(ChronoUnit.MINUTES);//A2030F: capture each purchase minute after Proceed, before GlobalWait
          	//Set Start and End Times 
          	SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, hh:mm a");
          	if (intAddCounter == 0) 
@@ -9056,7 +9058,8 @@ public class CommonANDROID_Flutter
          	else{strStartTime = objDictionary.get("strFirstPaymentTime");}
          	intTotalTimePurchased = intTotalTimePurchased + Integer.parseInt(strMeterIncrementTime);
          	if(intTotalTimePurchased > Integer.parseInt(strMaximumDuration)){intTotalTimePurchased = Integer.parseInt(strMaximumDuration);}
-         	String strEndTime = clsCommonMobile.AddTimeToExistingTime(strStartTime, String.valueOf(intTotalTimePurchased),"MMM dd, hh:mm a");
+         	//String strEndTime = clsCommonMobile.AddTimeToExistingTime(strStartTime, String.valueOf(intTotalTimePurchased),"MMM dd, hh:mm a");//Replaced 2026-12-02: End is latest purchase + purchased minutes, not first payment + purchased minutes
+         	String strEndTime = clsCommonMobile.AddTimeToExistingTime(sdf.format(Date.from(dtLastPurchase)), String.valueOf(intTotalTimePurchased),"MMM dd, hh:mm a");
       		String strTotalPayment = objDictionary.get("strTotalFee");
      		dblTotalPayment = dblTotalPayment + Double.parseDouble(strTotalPayment.replace("$", "").replace(" ", "").trim());
       		//Wait For Parking Session Details
