@@ -13052,12 +13052,6 @@ public class IOS_Common_Flutter
 						    WebDriverWait wait = new WebDriverWait(iosDriver, Duration.ofSeconds(10));
 						    return wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//XCUIElementTypeStaticText[@name='Invalid credentials, please contact customer support.']")));
 						} catch (Exception e) {return null;}
-					case "Please disable Airplane Mode to continue using the app":
-						try {
-						    WebDriverWait wait = new WebDriverWait(iosDriver, Duration.ofSeconds(10));
-						    return wait.until(ExpectedConditions.presenceOfElementLocated(
-						        By.xpath("//XCUIElementTypeStaticText[@name='Please disable Airplane Mode to continue using the app']")));
-						} catch (Exception e) { return null; }
 					case "No Internet Connection":
 					    try {
 					        WebDriverWait wait = new WebDriverWait(iosDriver, Duration.ofSeconds(10));
