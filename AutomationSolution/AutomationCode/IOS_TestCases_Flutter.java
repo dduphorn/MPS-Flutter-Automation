@@ -212,25 +212,10 @@ public class IOS_TestCases_Flutter
 		clsCommonMobile.ClickButton(objDictionary, iosdriver, "User Agreement", "Accept",1);
 		//Click Sign in
 		clsCommonMobile.ClickLink(objDictionary, iosdriver, "Log in", "Log in",1);
-		// Quality can show "No Internet Connection" already on the login screen.
-		// Staging typically shows the offline/airplane message only after Log in is submitted.
-		String snackbar = objDictionary.get("strSnackbarText"); if (snackbar == null) snackbar = "";
-		String source = "";
-		try { source = iosdriver.getPageSource(); } catch (Exception e) {}
-		String combined = (snackbar + " " + source).toLowerCase();
-		boolean alreadyShown = combined.contains("airplane") || combined.contains("no internet")
-				|| combined.contains("offline") || combined.contains("no network")
-				|| combined.contains("not connected");
-		if (!alreadyShown)
-		{
-			//Log In to CA
-			clsCommonMobile.PopulateAction(objDictionary, iosdriver, "Log in", "Populate Login", "{T} Email or Phone number|{T} Password",strUserName+"|"+strPassword);
-			clsCommonMobile.ClickButton(objDictionary, iosdriver, "Log in", "Log in",1);
-		}
-//		clsCommonMobile.PopulateAction(objDictionary, iosdriver, "Log in", "Populate Login", "{T} Email or Phone number|{T} Password",strUserName+"|"+strPassword);
-// 		clsCommonMobile.ClickButton(objDictionary, iosdriver, "Log in", "Log in",1);
-// 		clsCommonMobile.VerificationPointText(objDictionary, iosdriver, "Log in", "Please disable Airplane Mode to continue using the app", 1, "Value", "Please disable Airplane Mode to continue using the app");
-		clsCommonMobile.SENTRYMOBILE_AssertOfflineOrAirplaneMessage(objDictionary, iosdriver, "opening the app with airplane mode enabled");
+		//Log In to CA
+		clsCommonMobile.PopulateAction(objDictionary, iosdriver, "Log in", "Populate Login", "{T} Email or Phone number|{T} Password",strUserName+"|"+strPassword);
+ 		clsCommonMobile.ClickButton(objDictionary, iosdriver, "Log in", "Log in",1);
+ 		clsCommonMobile.VerificationPointText(objDictionary, iosdriver, "Log in", "Please disable Airplane Mode to continue using the app", 1, "Value", "Please disable Airplane Mode to continue using the app");
  		clsMeter.METER_SetMeterEndTime(objDictionary);
 		String strAssociatedBug = objDictionary.get("strAssociatedBug");if(strAssociatedBug == null){strAssociatedBug = "";}
 		if(!strAssociatedBug.equals("")){Reporter.log("<font color='Blue'>"+strAssociatedBug+"-This Test passed remove the AssociatedBug</font>");}
@@ -6822,24 +6807,9 @@ public class IOS_TestCases_Flutter
 				String strUserName = "adeleteuser01@gmail.com";
 				objDictionary.put("strUserName", strUserName);
 				String strPassword = "ADeleteMe01!";
-				// Quality can show "No Internet Connection" already on the login screen.
-				// Staging typically shows the offline/airplane message only after Log in is submitted.
-				String snackbar = objDictionary.get("strSnackbarText"); if (snackbar == null) snackbar = "";
-				String source = "";
-				try { source = iosdriver.getPageSource(); } catch (Exception e) {}
-				String combined = (snackbar + " " + source).toLowerCase();
-				boolean alreadyShown = combined.contains("airplane") || combined.contains("no internet")
-						|| combined.contains("offline") || combined.contains("no network")
-						|| combined.contains("not connected");
-				if (!alreadyShown)
-				{
-					clsCommonMobile.PopulateAction(objDictionary, iosdriver, "Log in", "Populate Login", "{T} Email or Phone number|{T} Password", strUserName + "|" + strPassword);
-					clsCommonMobile.ClickButton(objDictionary, iosdriver, "Log in", "Log in", 1);
-				}
-//				clsCommonMobile.PopulateAction(objDictionary, iosdriver, "Log in", "Populate Login", "{T} Email or Phone number|{T} Password", strUserName + "|" + strPassword);
-//				clsCommonMobile.ClickButton(objDictionary, iosdriver, "Log in", "Log in", 1);
-//				clsCommonMobile.VerificationPointText(objDictionary, iosdriver, "Log in", "Please disable Airplane Mode to continue using the app", 1, "Value", "Please disable Airplane Mode to continue using the app");
-				clsCommonMobile.SENTRYMOBILE_AssertOfflineOrAirplaneMessage(objDictionary, iosdriver, "login while airplane mode is on");
+				clsCommonMobile.PopulateAction(objDictionary, iosdriver, "Log in", "Populate Login", "{T} Email or Phone number|{T} Password", strUserName + "|" + strPassword);
+				clsCommonMobile.ClickButton(objDictionary, iosdriver, "Log in", "Log in", 1);
+				clsCommonMobile.VerificationPointText(objDictionary, iosdriver, "Log in", "Please disable Airplane Mode to continue using the app", 1, "Value", "Please disable Airplane Mode to continue using the app");
 		 		//Not Test Below
 				clsCommonMobile.SENTRYMOBILE_FORCE_STOP_APP(objDictionary);
 				clsCommonMobile.SENTRYMOBILE_LAUNCH_APP(objDictionary);
@@ -6847,22 +6817,9 @@ public class IOS_TestCases_Flutter
 				clsCommonMobile.SENTRYMOBILE_AssertAppDidNotCrash(objDictionary, iosdriver, "kill and relaunch while still offline");
 				clsCommonMobile.SENTRYMOBILE_AcceptUserAgreementIfPresent(objDictionary, iosdriver);
 				clsCommonMobile.SENTRYMOBILE_ClickIfPresent(iosdriver, "//XCUIElementTypeButton[@name='Log in' or @label='Log in'] | (//XCUIElementTypeStaticText[@name='Log in'])[2]", 8);
-				// Quality can show the offline message on the login screen after relaunch; skip populate/submit if it is already visible.
-				snackbar = objDictionary.get("strSnackbarText"); if (snackbar == null) snackbar = "";
-				source = "";
-				try { source = iosdriver.getPageSource(); } catch (Exception e) {}
-				combined = (snackbar + " " + source).toLowerCase();
-				alreadyShown = combined.contains("airplane") || combined.contains("no internet")
-						|| combined.contains("offline") || combined.contains("no network")
-						|| combined.contains("not connected");
-				if (!alreadyShown)
-				{
-					clsCommonMobile.PopulateAction(objDictionary, iosdriver, "Login", "Populate Login", "{T} Email Id|{T} Password", strUserName + "|" + strPassword);
-					clsCommonMobile.ClickButton(objDictionary, iosdriver, "Login", "Log in", 1);
-				}
-//				clsCommonMobile.VerificationPointText(objDictionary, iosdriver, "Login", "Please disable Airplane Mode to continue using the app", 1, "Value", "Please disable Airplane Mode to continue using the app");
-//		 		clsCommonMobile.PopulateAction(objDictionary, iosdriver, "Login", "Populate Login", "{T} Email Id|{T} Password", strUserName + "|" + strPassword);
-//				clsCommonMobile.ClickButton(objDictionary, iosdriver, "Login", "Log in", 1);
+				clsCommonMobile.VerificationPointText(objDictionary, iosdriver, "Login", "Please disable Airplane Mode to continue using the app", 1, "Value", "Please disable Airplane Mode to continue using the app");
+		 		clsCommonMobile.PopulateAction(objDictionary, iosdriver, "Login", "Populate Login", "{T} Email Id|{T} Password", strUserName + "|" + strPassword);
+				clsCommonMobile.ClickButton(objDictionary, iosdriver, "Login", "Log in", 1);
 				//Code Below is untested do to JIRA FLUTTERCA-260
 				clsCommonMobile.SENTRYMOBILE_AssertOfflineOrAirplaneMessage(objDictionary, iosdriver, "login after kill/relaunch while still offline");
 				objDictionary.put("strAirplaneMode", "Disabled");
@@ -7003,8 +6960,7 @@ public class IOS_TestCases_Flutter
 				clsCommonMobile.SENTRYMOBILE_SET_AIRPLANE_MODE(objDictionary);
 				try { Thread.sleep(3000); } catch (Exception e) {}
 				clsCommonMobile.SENTRYMOBILE_AssertAppDidNotCrash(objDictionary, iosdriver, "airplane mode enabled mid-session");
-//				clsCommonMobile.VerificationPointText(objDictionary, iosdriver, "Log in", "Please disable Airplane Mode to continue using the app", 1, "Value", "Please disable Airplane Mode to continue using the app");
-				clsCommonMobile.SENTRYMOBILE_AssertOfflineOrAirplaneMessage(objDictionary, iosdriver, "airplane mode enabled mid-session");
+				clsCommonMobile.VerificationPointText(objDictionary, iosdriver, "Log in", "Please disable Airplane Mode to continue using the app", 1, "Value", "Please disable Airplane Mode to continue using the app");
 		 		//Nothing below this has been tested do to Bug
 				clsCommonMobile.NavigateToPageUsingMenuButtons(objDictionary, iosdriver, "Account");
 				//Everything Below this is untested FLUTTERCA-262

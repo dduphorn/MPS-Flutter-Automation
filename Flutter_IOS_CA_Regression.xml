@@ -4,7 +4,8 @@
 		<parameter name="strStopAndStartAppiumServer" value="True"></parameter>
 	    <parameter name="strAppiumPort" value="6666"></parameter>
 	    <parameter name="strDeviceAppiumPort" value="4723"></parameter>
- 		<parameter name="strDeviceId" value="9096-9097"></parameter>
+<!--  		<parameter name="strDeviceId" value="9096-9097"></parameter> -->
+ 		<parameter name="strDeviceId" value="9401-9402"></parameter>
 		<parameter name="strIOSVersion" value="1.0.1"></parameter>
 		<parameter name="strIOSDeviceName" value="iPhone 12"></parameter>
 	    <parameter name="strHeadless" value="False"></parameter>
@@ -16,7 +17,7 @@
 			<class name="AutomationCode.IOS_TestCases_Flutter">
 				<methods>
 <!-- 					<include name="I3000F_OpenApp_AirplaneModeEnabled"></include> -->
-<!-- 					<include name="I3001F_ValidateInvalidCredentialMessage_Flutter"></include> -->
+					<include name="I3001F_ValidateInvalidCredentialMessage_Flutter"></include>
 <!-- 					<include name="I3002F_RegisterUser_PasswordShouldHaveAtleastOneDigitOrSpecialCharacter_Flutter"></include> -->
 <!-- 					<include name="I3003F_RegisterUser_EmailHasAlreadyBeenTaken_Flutter"></include> -->
 <!-- 					<include name="I3004F_RegisterUser_EmailIsInvalid_Flutter"></include> -->
@@ -209,12 +210,12 @@
 <!-- 					<include name="I5219F_HttpProxy_ParkThenRestoreRetry"></include> -->
 <!-- 					<include name="I4008F_PaymentTest_CreditOrDebitCard_Refund"></include> -->
 <!-- 					<include name="I5001F_ValidateUserAgreement"></include> -->
-<!-- 					<include name="I3035F_A_FTFP0_PS1_CCP1_RM_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
 				</methods>
 	   		</class>
 	    </classes>
 	</test>
 </suite>
+<!-- 					<include name="I3035F_A_FTFP0_PS1_CCP1_RM_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
 <!-- 					<include name="I4002F_PaymentTest_ApplePay"></include> -->
 <!-- 					<include name="I4003F_PaymentTest_ApplePay_MaxTime"></include> -->
 <!--                    <include name="I4001F_PaymentTest_PayPal_MaxTime"></include> -->
