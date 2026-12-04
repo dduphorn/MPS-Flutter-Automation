@@ -12786,10 +12786,20 @@ public class CommonANDROID_Flutter
   		clsMeter.METER_MeterWaitWithMessage(objDictionary,60, "Wait 1 minute before True Up Payment");
   		//Get Meter True Up Value
    		String strMeterTrueValue = clsMeter.METER_GetMeterTrueUpValue(objDictionary,"Local", "1");
-   	   	if(strMeterTrueValue.equals("1"))
-   	   	{Reporter.log("The Meter True Up Time equaled ("+strMeterTrueValue+")");}
-  		else
-  		{clsMeter.UpdateErrorMessageWithPivotalData(objDictionary, null, "The Meter True Up Time did not equal (1) - Actual Time ("+strMeterTrueValue+")");}
+//   	   	if(strMeterTrueValue.equals("1"))
+//   	   	{Reporter.log("The Meter True Up Time equaled ("+strMeterTrueValue+")");}
+//  		else
+//  		{clsMeter.UpdateErrorMessageWithPivotalData(objDictionary, null, "The Meter True Up Time did not equal (1) - Actual Time ("+strMeterTrueValue+")");}
+		// 2026-12-04 (I3091F/A2091F): True Up value compared with +/-1 tolerance; the SentryLink violation-id wait in METER_CreateGracePeriodViolation can push the meter to 2
+		int intExpectedTrueUp = 1;
+		int intActualTrueUp = -999;
+		try {intActualTrueUp = Integer.parseInt(strMeterTrueValue == null ? "" : strMeterTrueValue.trim());}catch (NumberFormatException e) {intActualTrueUp = -999;}
+		if(intActualTrueUp == -999)
+		{clsMeter.UpdateErrorMessageWithPivotalData(objDictionary, null, "The Meter True Up Time was not a number - Actual Value ("+strMeterTrueValue+")");}
+		else if(Math.abs(intActualTrueUp - intExpectedTrueUp) <= 1)
+		{Reporter.log("The Meter True Up Time ("+intActualTrueUp+") was within expected ("+intExpectedTrueUp+") +/-1");}
+		else
+		{clsMeter.UpdateErrorMessageWithPivotalData(objDictionary, null, "The Meter True Up Time was not within expected (1) +/-1 - Actual Time ("+strMeterTrueValue+")");}
 		//AV: Approve Violation Without License Plate
    		String strViolationId = clsCommonWeb.SENTRYLINK_ApproveViolation(objDictionary, "","");
    		//Open Consumer App
