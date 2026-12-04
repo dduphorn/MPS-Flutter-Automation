@@ -9394,7 +9394,11 @@ public class IOS_Common_Flutter
  		else
  		{
  			//Test case: 2067
- 			intExpectedRemainingTime = Integer.parseInt(strFreeTimeFirstPayment) + Integer.parseInt(strPreviousPurchasedTime) +(int) Double.parseDouble(strMeterMaxRemaining) + Integer.parseInt(strRemainingFreeTimeMinutes);
+ 			// intExpectedRemainingTime = Integer.parseInt(strFreeTimeFirstPayment) + Integer.parseInt(strPreviousPurchasedTime) +(int) Double.parseDouble(strMeterMaxRemaining) + Integer.parseInt(strRemainingFreeTimeMinutes);
+ 			intExpectedRemainingTime = Integer.parseInt(strFreeTimeFirstPayment) + Integer.parseInt(strPreviousPurchasedTime) +(int) Double.parseDouble(strMeterMaxRemaining) + Integer.parseInt(strRemainingFreeTimeMinutes)- intUsedTime;
+ 			// End Time was purchase + max duration + frozen free minutes, which does not count down elapsed time.
+ 			// Recalc from the latest purchase minute plus the corrected remaining time, this branch only.
+ 			strEndTime = clsCommonMobile.AddTimeToExistingTime(strPurchaseTime, String.valueOf(intExpectedRemainingTime),"MMM dd, hh:mm a");
  		}
  		//Validate Expected Meter Time
      	clsMeter.METER_ValidateExpectedMeterTime(objDictionary, null, intExpectedRemainingTime, "1");
