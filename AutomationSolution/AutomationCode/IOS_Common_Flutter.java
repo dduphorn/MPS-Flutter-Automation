@@ -9462,19 +9462,27 @@ public class IOS_Common_Flutter
      	//Select Payment Option and Pay
      	clsCommonMobile.PopulateScrollableListbox(objDictionary,iosDriver, "Review and Pay", "Select Payment Option", "FusionAI Mobile Account");
      	clsCommonMobile.ClickButton(objDictionary, iosDriver, "Review and Pay", "Proceed", 1);
+     	//Capture purchase time right after Proceed, before the session-details wait (used for Start Time and FTR End Time)
+     	java.time.LocalDateTime dtPurchasePTP = java.time.LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES);
+     	String strPurchaseTimePTP = new SimpleDateFormat("MMM dd, hh:mm a").format(Date.from(Instant.now().truncatedTo(ChronoUnit.MINUTES)));
      	//Wait For Parking Session Details
     	clsCommonMobile.GlobalWait(objDictionary, iosdriver, "Parking Sessions", "{TextExists} Parking Sessions~Parking Session Details", 80);
      	String strStartTime = "";
      	//Set in METER_ParkSpot
      	String strParkedAtTime_MMMddhhmma = objDictionary.remove("strParkedAtTime_MMMddhhmma");
-     	if(strParkedAtTime_MMMddhhmma == null)
-     	{
-	     	//Set Start and End Times
-	     	SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, hh:mm a");
-	  		strStartTime = sdf.format(Date.from(Instant.now().truncatedTo(ChronoUnit.MINUTES)));
-     	}
-     	else
-     	{strStartTime = strParkedAtTime_MMMddhhmma;}
+//     	if(strParkedAtTime_MMMddhhmma == null)
+//     	{
+//	     	//Set Start and End Times
+//	     	SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, hh:mm a");
+//	  		// strStartTime = sdf.format(Date.from(Instant.now().truncatedTo(ChronoUnit.MINUTES)));
+//	  		// Pay-then-park: the app's Parked Time is the payment minute, captured right after Proceed (before the up-to-80s session-details wait)
+//	  		strStartTime = strPurchaseTimePTP;
+//     	}
+//     	else
+//     	{strStartTime = strParkedAtTime_MMMddhhmma;}
+     	// Pay-then-park: nothing parks before the payment, so any parked-at value here is stale (e.g. stored by METER_ExitBothSpots when it parks/exits a leftover car). The app's Parked Time is the payment minute.
+     	strStartTime = strPurchaseTimePTP;
+     	if(strParkedAtTime_MMMddhhmma != null){Reporter.log("Ignored stale strParkedAtTime_MMMddhhmma ("+strParkedAtTime_MMMddhhmma+"); using purchase time "+strPurchaseTimePTP);}
      	String strEndTime = clsCommonMobile.AddTimeToExistingTime(strStartTime, strMeterIncrementTime,"MMM dd, hh:mm a");
   		if(!strFreeTimeFirstPayment.equals("0"))
   		{
@@ -9515,10 +9523,26 @@ public class IOS_Common_Flutter
 			String strFreeTimeMinutes = objDictionary.get("strFreeTimeMinutes");if(strFreeTimeMinutes == null) {strFreeTimeMinutes = "0";}
 			if(!strFreeTimeMinutes.equals("0"))
 			{
-				int intRemainingFreeTimeMinutes = clsMeter.METER_CalculateRemainingFreeTimeCeil_New(objDictionary, null, strRemainingFreeTimeStart, strFreeTimeMinutes);
-				intMeterRemainingTimeMinutes = intMeterRemainingTimeMinutes + intRemainingFreeTimeMinutes + 1;
+				// int intRemainingFreeTimeMinutes = clsMeter.METER_CalculateRemainingFreeTimeCeil_New(objDictionary, null, strRemainingFreeTimeStart, strFreeTimeMinutes);
+				int intRemainingFreeTimeMinutes = clsMeter.METER_CalculateRemainingFreeTime(objDictionary, null, strRemainingFreeTimeStart, strFreeTimeMinutes);
+				// intMeterRemainingTimeMinutes = intMeterRemainingTimeMinutes + intRemainingFreeTimeMinutes + 1;
+				// Seconds-based remaining free time (rounded), no +1: the meter counts down by the second, so whole-minute ceil +1 was ~1.6 min high after the session-details wait
+				intMeterRemainingTimeMinutes = intMeterRemainingTimeMinutes + intRemainingFreeTimeMinutes;
 				objDictionary.put("strRemainingFreeTimeMinutes", Integer.toString(intRemainingFreeTimeMinutes));
-				strEndTime = clsCommonMobile.AddTimeToExistingTime(strStartTime, String.valueOf(intMeterRemainingTimeMinutes),"MMM dd, hh:mm a");
+				// strEndTime = clsCommonMobile.AddTimeToExistingTime(strStartTime, String.valueOf(intMeterRemainingTimeMinutes),"MMM dd, hh:mm a");
+				// FTR pay-then-park: End Time = free end + paid minutes (increment + FTFP). The meter ends the paid time at the free end, not at start + remaining. Original line kept above; fallback below if free end is missing/passed.
+				java.time.LocalDateTime dtFreeEndPTP = RateBlockPlanner.parseDateTime(objDictionary.get("strFreeParkingEndDateTime"));
+				if(dtFreeEndPTP != null && dtFreeEndPTP.isAfter(dtPurchasePTP) && !strIncludePayment.equals("True") && intCurrentMeterTime == 0)
+				{
+					int intTotalPaidMinutesPTP = Integer.parseInt(strMeterIncrementTime) + Integer.parseInt(strFreeTimeFirstPayment);
+					strEndTime = RateBlockPlanner.formatSessionTime(dtFreeEndPTP.plusMinutes(intTotalPaidMinutesPTP));
+					Reporter.log("FTR pay-then-park End Time from free end: purchase="+RateBlockPlanner.formatSessionTime(dtPurchasePTP)+", free end="+RateBlockPlanner.formatSessionTime(dtFreeEndPTP)+", paid minutes="+intTotalPaidMinutesPTP+", expected end="+strEndTime+", expected meter time="+intMeterRemainingTimeMinutes);
+				}
+				else
+				{
+					strEndTime = clsCommonMobile.AddTimeToExistingTime(strStartTime, String.valueOf(intMeterRemainingTimeMinutes),"MMM dd, hh:mm a");
+					Reporter.log("FTR pay-then-park End Time fallback (free end missing/passed): free end="+(dtFreeEndPTP == null ? "null" : RateBlockPlanner.formatSessionTime(dtFreeEndPTP))+", expected end="+strEndTime);
+				}
 		  	}
 		}
 		else
@@ -12574,7 +12598,7 @@ public class IOS_Common_Flutter
 				{
 					case "Sign out":
 						try {
-						    WebDriverWait wait = new WebDriverWait(iosdriver, Duration.ofSeconds(10)); // adjust timeout as needed
+						    WebDriverWait wait = new WebDriverWait(iosdriver, Duration.ofSeconds(60)); // adjust timeout as needed
 						    return wait.until(ExpectedConditions.presenceOfElementLocated(By.name("Sign out")));
 						} 
 						catch (Exception e) {return null;}

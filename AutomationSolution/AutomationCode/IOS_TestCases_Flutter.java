@@ -1504,7 +1504,6 @@ public class IOS_TestCases_Flutter
 		{
 			clsCommonMobile.UpdateErrorMessageWithPivotalData(objDictionary,iosDriver,"Unexpected message appeared on user Registration: "+strSnackbarText);
 		}
- 		try {Thread.sleep(2000);}catch (Exception e) {}
  		clsCommonMobile.ClickLink(objDictionary, iosDriver, "Account", "Sign out", 1);
  		clsCommonMobile.ClickLink(objDictionary, iosDriver, "Account", "Yes", 1);
 		iosDriver.quit();
