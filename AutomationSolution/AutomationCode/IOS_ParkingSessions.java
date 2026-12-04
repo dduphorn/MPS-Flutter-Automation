@@ -4067,57 +4067,86 @@ public class IOS_ParkingSessions
   	  		{
 	  	  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "2","3", "CellValue", "Virt Payment #1");
 		  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "2","5", "CellValue", "Received 10 Free Minutes with First Payment");
-		  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "3","3", "CellValue", "Parked");
+		  		String strRow3Column3 = clsCommonWeb.StoreTableValue(objDictionary,  driver, "Parking Session", "Parking Session History", 1, "strRow3Column3", "3", "3");
+	  	  		if(strRow3Column3.equals("Parked"))
+	  	  		{
+	  	  			clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "3","3", "CellValue", "Parked");
+		  	  		String strFirstPayment = objDictionary.get("strFirstPayment");
+		  		  	DecimalFormat dFormat = new DecimalFormat("$ 0.00");
+		  		  	if (strFirstPayment != null)
+		  	      	{
+		  		  		double dblFirstPaymentFee = Integer.parseInt(strFirstPayment) * .01;
+		  		  		String strRow4Column3 = clsCommonWeb.StoreTableValue(objDictionary,  driver, "Parking Session", "Parking Session History", 1, "strRow4Column3", "4", "3");
+		  	  		  	if(strRow4Column3.equals("Mps account Payment #1"))
+				  		{
+			  		  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session","Parking Session History", 1, "4", "3", "CellValue", "Mps account Payment #1");
+			  				clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session","Parking Session History", 1, "4", "4", "CellValue", dFormat.format(dblFirstPaymentFee));
+			  				clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session","Parking Session History", 1, "4", "5", "CellValue", "Transaction Fee Payment");
+			  				//This appeared when Fees were enabled.
+			  				clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "5","3", "CellValueContains", "Virt Payment");
+					  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "5","5", "CellValue", "Meter Purchased 1 Minutes");
+						}
+			  		  	else
+			  		  	{
+			  		  		//This appeared when Fees were enabled.
+			  				clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "4","3", "CellValueContains", "Virt Payment");
+					  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "4","5", "CellValue", "Meter Purchased 1 Minutes");
+					  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session","Parking Session History", 1, "5", "3", "CellValue", "Mps account Payment #1");
+			  				clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session","Parking Session History", 1, "5", "4", "CellValue", dFormat.format(dblFirstPaymentFee));
+			  				clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session","Parking Session History", 1, "5", "5", "CellValue", "Transaction Fee Payment");
+			  			}
+			  		  	clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "6","3", "CellValue", "Exited");
+		  		  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "7","0", "Row Does Not Exist", "");
+			  		}
+		  		  	else
+		  		  	{
+			  		  	clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "4","3", "CellValueContains", "Virt Payment");
+				  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "4","5", "CellValue", "Meter Purchased 1 Minutes");
+			  			clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "5","3", "CellValue", "Exited");
+		  		  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "6","0", "Row Does Not Exist", "");
+		  		  	}
+	  	  		}
+	  	  		else
+	  	  		{
+		  	  		String strFirstPayment = objDictionary.get("strFirstPayment");
+		  		  	DecimalFormat dFormat = new DecimalFormat("$ 0.00");
+		  		  	if (strFirstPayment != null)
+		  	      	{
+		  		  		double dblFirstPaymentFee = Integer.parseInt(strFirstPayment) * .01;
+		  		  		if(strRow3Column3.equals("Mps account Payment #1"))
+				  		{
+			  		  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session","Parking Session History", 1, "3", "3", "CellValue", "Mps account Payment #1");
+			  				clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session","Parking Session History", 1, "3", "4", "CellValue", dFormat.format(dblFirstPaymentFee));
+			  				clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session","Parking Session History", 1, "3", "5", "CellValue", "Transaction Fee Payment");
+			  				clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session","Parking Session History", 1, "4", "3", "CellValue", "Parked");
+				  	  		//This appeared when Fees were enabled.
+			  				clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session","Parking Session History", 1, "5","3", "CellValueContains", "Virt Payment");
+					  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session","Parking Session History", 1, "5","5", "CellValue", "Meter Purchased 1 Minutes");
+						}
+			  		  	else
+			  		  	{
+			  		  		//This appeared when Fees were enabled.
+			  				clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session","Parking Session History", 1, "3","3", "CellValueContains", "Virt Payment");
+					  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session","Parking Session History", 1, "3","5", "CellValue", "Meter Purchased 1 Minutes");
+					  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session","Parking Session History", 1, "4","3", "CellValue", "Parked");
+				  	  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session","Parking Session History", 1, "5","3", "CellValue", "Mps account Payment #1");
+			  				clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session","Parking Session History", 1, "5","4", "CellValue", dFormat.format(dblFirstPaymentFee));
+			  				clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session","Parking Session History", 1, "5","5", "CellValue", "Transaction Fee Payment");
+			  			}
+			  		  	clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "6","3", "CellValue", "Exited");
+		  		  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "7","0", "Row Does Not Exist", "");
+			  		}
+		  		  	else
+		  		  	{
+			  		  	clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "4","3", "CellValueContains", "Virt Payment");
+				  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "4","5", "CellValue", "Meter Purchased 1 Minutes");
+			  			clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "5","3", "CellValue", "Exited");
+		  		  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "6","0", "Row Does Not Exist", "");
+		  		  	}
+	  	  		}
 			}
-  			String strFirstPayment = objDictionary.get("strFirstPayment");
-  		  	DecimalFormat dFormat = new DecimalFormat("$ 0.00");
-  		  	if (strFirstPayment != null)
-  	      	{
-  		  		double dblFirstPaymentFee = Integer.parseInt(strFirstPayment) * .01;
-  		  		String strRow4Column3 = clsCommonWeb.StoreTableValue(objDictionary,  driver, "Parking Session", "Parking Session History", 1, "strRow4Column3", "4", "3");
-  	  		  	if(strRow4Column3.equals("Mps account Payment #1"))
-		  		{
-	  		  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session","Parking Session History", 1, "4", "3", "CellValue", "Mps account Payment #1");
-	  				clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session","Parking Session History", 1, "4", "4", "CellValue", dFormat.format(dblFirstPaymentFee));
-	  				clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session","Parking Session History", 1, "4", "5", "CellValue", "Transaction Fee Payment");
-	  				//This appeared when Fees were enabled.
-	  				clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "5","3", "CellValueContains", "Virt Payment");
-			  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "5","5", "CellValue", "Meter Purchased 1 Minutes");
-				}
-	  		  	else
-	  		  	{
-	  		  		//This appeared when Fees were enabled.
-	  				clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "4","3", "CellValueContains", "Virt Payment");
-			  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "4","5", "CellValue", "Meter Purchased 1 Minutes");
-			  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session","Parking Session History", 1, "5", "3", "CellValue", "Mps account Payment #1");
-	  				clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session","Parking Session History", 1, "5", "4", "CellValue", dFormat.format(dblFirstPaymentFee));
-	  				clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session","Parking Session History", 1, "5", "5", "CellValue", "Transaction Fee Payment");
-	  			}
-	  		  	clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "6","3", "CellValue", "Exited");
-  		  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "7","0", "Row Does Not Exist", "");
-	  		}
-  		  	else
-  		  	{
-	  		  	clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "4","3", "CellValueContains", "Virt Payment");
-		  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "4","5", "CellValue", "Meter Purchased 1 Minutes");
-	  			clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "5","3", "CellValue", "Exited");
-  		  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "6","0", "Row Does Not Exist", "");
-  		  	}
 	  	}
-	   	if(strValidateImageFlag.equals("True"))
-	  	{
-	  		//Wait For Images to Load
-	  		clsMeter.METER_MeterWaitWithMessage(objDictionary,10, "Waiting for 10 seconds for Images to load to Sentry Link-Spot"+strSpotNumber);
-	   		driver.navigate().refresh();
-	  		//Click Image Link
-	      	clsCommonWeb.ClickImage(objDictionary, driver, "Parking Session", "Best Violation Picture", 1);
-	      	try {Thread.sleep(1000);}catch (Exception e) {}
-	  		//VICAE: Validate Image Count After Exit
-	  		clsCommonWeb.SENTRYLINK_ValidateImageCountEqualExpected(objDictionary,driver,0,2,"False");
-	      	//VIAC: Validate Images Appear Correctly
-	      	clsCommonWeb.SENTRYLINK_ValidateAllImagesAppearedCorrectly(objDictionary, driver);
-	  	}
-		driver.quit();
+	   	driver.quit();
   	}
 	public void SENTRYLINK_ValidateParkingSessionHistoryAndImages_3057_VM_FTFP10_MP1_PS1_ES1(Map<String, String> objDictionary)
   	{

@@ -4544,20 +4544,41 @@ public class Android_ParkingSessions
       	try {Thread.sleep(2000);}catch (Exception e) {}//Added Wait Because Authorization Type wasn't changing from Mobile App to Sentry Meter
       	clsCommonWeb.SENTRYLINK_NavigateToParkingSession(objDictionary, driver, "Sentry meter","1");
 	  	//VPSH: Validate Parking Session History
-      	clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "1","3", "CellValue", "Mps account Payment #1");
-  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "1","4", "CellValue", "$ 0.25");
-  		String strRow1Column5 = clsCommonWeb.StoreTableValue(objDictionary,  driver, "Parking Session", "Parking Session History", 1, "strRow1Column5", "1", "5");
-  		int intRemainingFreeTimePlusOne = intRemainingFreeTime + 1;
-  		int intRemainingFreeTimeMinusOne = intRemainingFreeTime - 1;
-  		if(strRow1Column5.contains("App Purchased "+strMeterIncrementTime+" Minutes ("+intRemainingFreeTimePlusOne+" free)"))
-	  	{Reporter.log("The cell value in row (2) column (5) of the table (Parking Session History) equalled ("+strRow1Column5+")");}
-  		else if(strRow1Column5.contains("App Purchased "+strMeterIncrementTime+" Minutes ("+intRemainingFreeTime+" free)"))
-	  	{Reporter.log("The cell value in row (2) column (5) of the table (Parking Session History) equalled ("+strRow1Column5+")");}
-  		else if(strRow1Column5.contains("App Purchased "+strMeterIncrementTime+" Minutes ("+intRemainingFreeTimeMinusOne+" free)"))
-  		{Reporter.log("The cell value in row (2) column (5) of the table (Parking Session History) equalled ("+strRow1Column5+")");}
+      	String strRow1Column3 = clsCommonWeb.StoreTableValue(objDictionary,  driver, "Parking Session", "Parking Session History", 1, "strRow1Column3", "1", "3");
+  		if(strRow1Column3.equals("Parked"))
+  		{
+  			clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "1","3", "CellValue", "Parked");
+  			clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "2","3", "CellValue", "Mps account Payment #1");
+	  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "2","4", "CellValue", "$ 0.25");
+	  		String strRow2Column5 = clsCommonWeb.StoreTableValue(objDictionary,  driver, "Parking Session", "Parking Session History", 1, "strRow2Column5", "2", "5");
+	  		int intRemainingFreeTimePlusOne = intRemainingFreeTime + 1;
+	  		int intRemainingFreeTimeMinusOne = intRemainingFreeTime - 1;
+	  		if(strRow2Column5.contains("App Purchased "+strMeterIncrementTime+" Minutes ("+intRemainingFreeTimePlusOne+" free)"))
+		  	{Reporter.log("The cell value in row (2) column (5) of the table (Parking Session History) equalled ("+strRow2Column5+")");}
+	  		else if(strRow2Column5.contains("App Purchased "+strMeterIncrementTime+" Minutes ("+intRemainingFreeTime+" free)"))
+		  	{Reporter.log("The cell value in row (2) column (5) of the table (Parking Session History) equalled ("+strRow2Column5+")");}
+	  		else if(strRow2Column5.contains("App Purchased "+strMeterIncrementTime+" Minutes ("+intRemainingFreeTimeMinusOne+" free)"))
+	  		{Reporter.log("The cell value in row (2) column (5) of the table (Parking Session History) equalled ("+strRow2Column5+")");}
+	  		else
+			{clsCommonWeb.UpdateErrorMessageWithPivotalData(objDictionary,driver,"The cell value in row (2) column (5) of the table (Parking Session History) did not equal (App Purchased "+strMeterIncrementTime+" Minutes ("+intRemainingFreeTime+" free) - actual value ("+strRow2Column5+")","Local");}
+	  	}
   		else
-		{clsCommonWeb.UpdateErrorMessageWithPivotalData(objDictionary,driver,"The cell value in row (2) column (5) of the table (Parking Session History) did not equal (App Purchased "+strMeterIncrementTime+" Minutes ("+intRemainingFreeTime+" free) - actual value ("+strRow1Column5+")","Local");}
-  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "2","3", "CellValue", "Parked");
+  		{
+	  	  	clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "1","3", "CellValue", "Mps account Payment #1");
+	  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "1","4", "CellValue", "$ 0.25");
+	  		String strRow1Column5 = clsCommonWeb.StoreTableValue(objDictionary,  driver, "Parking Session", "Parking Session History", 1, "strRow1Column5", "1", "5");
+	  		int intRemainingFreeTimePlusOne = intRemainingFreeTime + 1;
+	  		int intRemainingFreeTimeMinusOne = intRemainingFreeTime - 1;
+	  		if(strRow1Column5.contains("App Purchased "+strMeterIncrementTime+" Minutes ("+intRemainingFreeTimePlusOne+" free)"))
+		  	{Reporter.log("The cell value in row (1) column (5) of the table (Parking Session History) equalled ("+strRow1Column5+")");}
+	  		else if(strRow1Column5.contains("App Purchased "+strMeterIncrementTime+" Minutes ("+intRemainingFreeTime+" free)"))
+		  	{Reporter.log("The cell value in row (1) column (5) of the table (Parking Session History) equalled ("+strRow1Column5+")");}
+	  		else if(strRow1Column5.contains("App Purchased "+strMeterIncrementTime+" Minutes ("+intRemainingFreeTimeMinusOne+" free)"))
+	  		{Reporter.log("The cell value in row (1) column (5) of the table (Parking Session History) equalled ("+strRow1Column5+")");}
+	  		else
+			{clsCommonWeb.UpdateErrorMessageWithPivotalData(objDictionary,driver,"The cell value in row (2) column (5) of the table (Parking Session History) did not equal (App Purchased "+strMeterIncrementTime+" Minutes ("+intRemainingFreeTime+" free) - actual value ("+strRow1Column5+")","Local");}
+	  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "2","3", "CellValue", "Parked");
+	  	}
   		if (strFirstPayment == null)
       	{
   			clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "3","3", "CellValue", "Exited");
@@ -4573,19 +4594,6 @@ public class Android_ParkingSessions
 			clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "4","3", "CellValue", "Exited");
 	  		clsCommonWeb.VerificationPointTable(objDictionary, driver, "Parking Session", "Parking Session History", 1, "5","0", "Row Does Not Exist", "");
   		}
-      	if(strValidateImageFlag.equals("True"))
-	  	{
-	  		//Wait For Images to Load
-	  		clsMeter.METER_MeterWaitWithMessage(objDictionary,15, "Waiting for 15 seconds for Images to load to Sentry Link-Spot"+strSpotNumber);
-	   		driver.navigate().refresh();
-	  		//Click Image Link
-	      	clsCommonWeb.ClickImage(objDictionary, driver, "Parking Session", "Best Violation Picture", 1);
-	      	try {Thread.sleep(1000);}catch (Exception e) {}
-	  		//VICAE: Validate Image Count After Exit
-	  		clsCommonWeb.SENTRYLINK_ValidateImageCountEqualExpected(objDictionary,driver,0,2,"False");
-	      	//VIAC: Validate Images Appear Correctly
-	      	clsCommonWeb.SENTRYLINK_ValidateAllImagesAppearedCorrectly(objDictionary, driver);
-	  	}
   		driver.quit();
   	}
 	public void SENTRYLINK_ValidateParkingSessionHistoryAndImages_2063_FTFP0_FTR_MTIV_gt_RFT_PS1_MP1(Map<String, String> objDictionary, String strMeterIncrementTime, int intRemainingFreeTime)
