@@ -3677,7 +3677,10 @@ public class CommonANDROID_Flutter
 					java.time.LocalDateTime dtMaxEnd = dtPurchase.plusMinutes(Integer.parseInt(strMeterIncrementTime)+Integer.parseInt(strFreeTimeFirstPayment));
 					boolean blnFreeStartCaps = dtFreeStart != null && dtFreeStart.isAfter(dtPurchase) && dtFreeStart.isBefore(dtMaxEnd);
 					// Meter ends a session cut short by free time on the last paid minute (free start - 1), e.g. free 12:07 -> session end 12:06
-					java.time.LocalDateTime dtEnd = blnFreeStartCaps ? dtFreeStart.minusMinutes(1) : dtMaxEnd;
+					// java.time.LocalDateTime dtEnd = blnFreeStartCaps ? dtFreeStart.minusMinutes(1) : dtMaxEnd;
+					// 2026-12-04 (I3076F/A20xx): the meter ends a capped session at payment time + minutes to free start rounded up (e.g. paid 12:57:58, free 13:09 -> 12 min -> ends 13:09:58),
+					// which lands at about free start, not free start - 1. Expected meter minutes and End Time now use the free start.
+					java.time.LocalDateTime dtEnd = blnFreeStartCaps ? dtFreeStart : dtMaxEnd;
 					strEndTime = RateBlockPlanner.formatSessionTime(dtEnd);
 					intMeterRemainingTimeMinutes = RateBlockPlanner.roundedMinutesUntil(dtEnd, dtPurchase);
 					Reporter.log("ParkThenPay End Time from purchase: purchase="+RateBlockPlanner.formatSessionTime(dtPurchase)+", free start="+(dtFreeStart == null ? "null" : RateBlockPlanner.formatSessionTime(dtFreeStart))+", max end="+RateBlockPlanner.formatSessionTime(dtMaxEnd)+", expected end="+strEndTime+", remaining minutes="+intMeterRemainingTimeMinutes);
