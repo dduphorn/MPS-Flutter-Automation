@@ -4,12 +4,15 @@
 		<parameter name="strStopAndStartAppiumServer" value="True"></parameter>
 	    <parameter name="strAppiumPort" value="6666"></parameter>
 	    <parameter name="strDeviceAppiumPort" value="4723"></parameter>
- 		<parameter name="strDeviceId" value="9096-9097"></parameter>
+	    
+<!--  		<parameter name="strDeviceId" value="9096-9097"></parameter> -->
+ 		<parameter name="strDeviceId" value="9401-9402"></parameter>
+ 		
 		<parameter name="strIOSVersion" value="1.0.1"></parameter>
 		<parameter name="strIOSDeviceName" value="iPhone 12"></parameter>
 	    <parameter name="strHeadless" value="False"></parameter>
-<!-- 		<parameter name="strIOSUdid" value="00008130-000C78A938C1401C"></parameter> -->
-		<parameter name="strIOSUdid" value="00008101-000A0CD81160001E"></parameter>
+		<parameter name="strIOSUdid" value="00008130-000C78A938C1401C"></parameter>
+<!-- 		<parameter name="strIOSUdid" value="00008101-000A0CD81160001E"></parameter> -->
 	    <parameter name="strRemotePath" value="http://localhost:6666"></parameter>
 	    <parameter name="strChromeDriverPIDs" value="4"></parameter>
 	     <classes>
@@ -108,7 +111,7 @@
 <!-- 					<include name="I3088F_FTFP0_FDOFF_RTF_PS1_MP1_PMT_VMT_ES1_VPSH_VICAE_VIAC"></include> -->
 <!-- 					<include name="I3089F_FTFP10_FDOFF_RTF_FTFP_gt_MTIV_gt_MBF_PS1_MP1_VMT_ES1_VPSH_VICAE_VIAC"></include> -->
 <!-- 					<include name="I3090F_FTFP10_TUON_UON_PS1_GPV1_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3091F_FTFP0_TUON_UON_PS1_GPV1_AV_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
+					<include name="I3091F_FTFP0_TUON_UON_PS1_GPV1_AV_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
 <!-- 					<include name="I3092F_FTFP0_TUON_UON_PS1_GPV1_AV_wm_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
 <!-- 					<include name="I3093F_FTFP0_TUON_UON_PS1_GPV1_AV_wm_LP_CSMLP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
 <!-- 					<include name="I3094F_FTFP0_TUON_UON_PS1_GPV1_AV_wom_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
