@@ -11153,10 +11153,15 @@ public class IOS_Common_Flutter
 					if(blnFreeStartCaps)
 					{
 						// Meter ends a session cut short by free time on the last paid minute (free start - 1), e.g. free 12:07 -> session end 12:06
-						java.time.LocalDateTime dtEndCap = dtFreeStartCap.minusMinutes(1);
-						intExpectedMeterMinutesFirst = RateBlockPlanner.roundedMinutesUntil(dtEndCap, dtNowFreeCap);
-						strEndTime = RateBlockPlanner.formatSessionTime(dtEndCap);
-						Reporter.log("Free start caps the session: expected End Time "+strEndTime+" (free start "+dtFreeStartCap.format(RateBlockPlanner.DATE_TIME)+"), expected meter time "+intExpectedMeterMinutesFirst+" min (rounded)");
+						// java.time.LocalDateTime dtEndCap = dtFreeStartCap.minusMinutes(1);
+						// intExpectedMeterMinutesFirst = RateBlockPlanner.roundedMinutesUntil(dtEndCap, dtNowFreeCap);
+						// strEndTime = RateBlockPlanner.formatSessionTime(dtEndCap);
+						// Reporter.log("Free start caps the session: expected End Time "+strEndTime+" (free start "+dtFreeStartCap.format(RateBlockPlanner.DATE_TIME)+"), expected meter time "+intExpectedMeterMinutesFirst+" min (rounded)");
+						// 2026-12-04 (I3076F): the meter ends a capped session at payment time + minutes to free start rounded up (e.g. paid 12:57:58, free 13:09 -> 12 min -> ends 13:09:58),
+						// which lands at about free start, not free start - 1. Expected meter minutes and End Time now use the free start.
+						intExpectedMeterMinutesFirst = RateBlockPlanner.roundedMinutesUntil(dtFreeStartCap, dtNowFreeCap);
+						strEndTime = RateBlockPlanner.formatSessionTime(dtFreeStartCap);
+						Reporter.log("Free start caps the session: expected End Time "+strEndTime+" (= free start "+dtFreeStartCap.format(RateBlockPlanner.DATE_TIME)+"; meter ends at payment + minutes to free start rounded up), expected meter time "+intExpectedMeterMinutesFirst+" min (rounded, until free start)");
 					}
 					clsMeter.METER_ValidateExpectedMeterTime(objDictionary, null, intExpectedMeterMinutesFirst, "1");
 				}
