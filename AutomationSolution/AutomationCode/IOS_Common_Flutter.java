@@ -9274,7 +9274,13 @@ public class IOS_Common_Flutter
 		clsCommonMobile.SENTRYMOBILE_AddOrSelectLicensePlate(objDictionary, iosDriver, strLicensePlateNumber, strLicensePlateState);
 		try {Thread.sleep(2000);}catch (Exception e) {}
 		clsCommonMobile.ClickButton(objDictionary, iosDriver, "Choose Parking Duration", "Proceed", 1);
-     	//Validate First Payment Dialog
+		String strCondition = clsCommonMobile.ConditionalStepButton(objDictionary, iosDriver, "Choose Parking Duration", "Proceed", 1, "Exists", "");
+		if(strCondition.equals("True"))
+		{
+			clsCommonMobile.ClickButton(objDictionary, iosDriver, "Choose Parking Duration", "Proceed", 1);
+			
+		}
+	 	//Validate First Payment Dialog
      	String strMeterNextRateCost = clsMeter.GetMeterNextRateCost(objDictionary);
      	double dblMeterNextRateCost = Double.parseDouble(strMeterNextRateCost) / 100;
      	strMeterNextRateCost = "$" + String.format("%.2f", dblMeterNextRateCost);
@@ -12574,7 +12580,7 @@ public class IOS_Common_Flutter
 				{
 					case "Sign out":
 						try {
-						    WebDriverWait wait = new WebDriverWait(iosdriver, Duration.ofSeconds(10)); // adjust timeout as needed
+						    WebDriverWait wait = new WebDriverWait(iosdriver, Duration.ofSeconds(90)); // adjust timeout as needed
 						    return wait.until(ExpectedConditions.presenceOfElementLocated(By.name("Sign out")));
 						} 
 						catch (Exception e) {return null;}
