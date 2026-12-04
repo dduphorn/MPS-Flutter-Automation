@@ -5,12 +5,13 @@
 	    <parameter name="strAppiumPort" value="5555"></parameter>
 	    <parameter name="strDeviceAppiumPort" value="4723"></parameter>
 	    <!--QA Environment-->
-<!-- 	    <parameter name="strMobileAPK" value="SentryMobile-Quality-10.0.500.apk"></parameter> -->
-<!--      	<parameter name="strDeviceId" value="5591-5592"></parameter> -->
+	    <!-- <parameter name="strMobileAPK" value="SentryMobile-Quality-10.0.500.apk"></parameter> -->
+	    <parameter name="strMobileAPK" value="FusionAIMobile-Quality-1.0.2.apk"></parameter>
+     	<parameter name="strDeviceId" value="5591-5592"></parameter>
      	<!--SG Environment-->
-     	<parameter name="strMobileAPK" value="FusionAIMobile-Staging-1.0.2.apk"></parameter>
+<!--      	<parameter name="strMobileAPK" value="FusionAIMobile-Staging-1.0.2.apk"></parameter> -->
 <!--      	<parameter name="strMobileAPK" value="SENTRYMOBILE-Staging-10.0.500.apk"></parameter> -->
-     	<parameter name="strDeviceId" value="9010-9011"></parameter>
+<!--      	<parameter name="strDeviceId" value="9010-9011"></parameter> -->
      	<!--Android Device ID-->
 <!--        	<parameter name="strAndroidUdid" value="R5CT71MQ5YT"></parameter> -->
        	<parameter name="strAndroidUdid" value="R5CT71MQ5YT"></parameter>
@@ -214,10 +215,10 @@
 <!-- 		   			<include name="A5219F_HttpProxy_ParkThenRestoreRetry"></include> -->
 
 
+<!--  					<include name="A2035F_A_FTFP0_PS1_CCP1_RM_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
 <!--  					<include name="A4008F_PaymentTest_CreditOrDebitCard_Refund"></include> -->
 <!--  				    <include name="A5001F_ValidateUserAgreement"></include> -->
 <!--                    Waiting on a response from Steve-->
-<!--  					<include name="A2035F_A_FTFP0_PS1_CCP1_RM_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
 <!-- 					<include name="A4001F_PaymentTest_PayPal_MaxTime"></include>-->
 <!-- 					<include name="A4000F_PaymentTest_PayPal"></include>-->
 <!-- 					<include name="A4006F_PaymentTest_Venmo"></include>-->
