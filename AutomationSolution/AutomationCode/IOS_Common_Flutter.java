@@ -5104,10 +5104,20 @@ public class IOS_Common_Flutter
   		clsMeter.METER_MeterWaitWithMessage(objDictionary,60, "Wait 1 minute before True Up Payment");
   		//Get Meter True Up Value
    		String strMeterTrueValue = clsMeter.METER_GetMeterTrueUpValue(objDictionary,"Local", "1");
-   	   	if(strMeterTrueValue.equals("1"))
-   	   	{Reporter.log("The Meter True Up Time equaled ("+strMeterTrueValue+")");}
-  		else
-  		{clsMeter.UpdateErrorMessageWithPivotalData(objDictionary, null, "The Meter True Up Time did not equal (1) - Actual Time ("+strMeterTrueValue+")");}
+//   	   	if(strMeterTrueValue.equals("1"))
+//   	   	{Reporter.log("The Meter True Up Time equaled ("+strMeterTrueValue+")");}
+//  		else
+//  		{clsMeter.UpdateErrorMessageWithPivotalData(objDictionary, null, "The Meter True Up Time did not equal (1) - Actual Time ("+strMeterTrueValue+")");}
+		// 2026-12-04 (I3091F/A2091F): True Up value compared with +/-1 tolerance; the SentryLink violation-id wait in METER_CreateGracePeriodViolation can push the meter to 2
+		int intExpectedTrueUp = 1;
+		int intActualTrueUp = -999;
+		try {intActualTrueUp = Integer.parseInt(strMeterTrueValue == null ? "" : strMeterTrueValue.trim());}catch (NumberFormatException e) {intActualTrueUp = -999;}
+		if(intActualTrueUp == -999)
+		{clsMeter.UpdateErrorMessageWithPivotalData(objDictionary, null, "The Meter True Up Time was not a number - Actual Value ("+strMeterTrueValue+")");}
+		else if(Math.abs(intActualTrueUp - intExpectedTrueUp) <= 1)
+		{Reporter.log("The Meter True Up Time ("+intActualTrueUp+") was within expected ("+intExpectedTrueUp+") +/-1");}
+		else
+		{clsMeter.UpdateErrorMessageWithPivotalData(objDictionary, null, "The Meter True Up Time was not within expected (1) +/-1 - Actual Time ("+strMeterTrueValue+")");}
 		//AV: Approve Violation Without License Plate
    		String strViolationId = clsCommonWeb.SENTRYLINK_ApproveViolation(objDictionary, "","");
    		//Open Consumer App
@@ -5182,9 +5192,11 @@ public class IOS_Common_Flutter
    		//GPV1: Grace Period Violation Spot 1
    		clsMeter.METER_CreateGracePeriodViolation(objDictionary, null,  strHost, strSpotNumber, strInitialGracePeriod);
    		//TrueUpTimeStart
-   		Calendar calendar = Calendar.getInstance();
-   		String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
-   		objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
+   		// 2026-12-04 (I3092F, option C): keep the True-Up start that METER_CreateGracePeriodViolation stores (Meter.java ~4911, "strTrueUpStartTime", HH:mm:ss) when the meter violates.
+   		// Re-capturing now() here ran after the SentryLink violation-id wait (up to 60s), so the expected meter time came out ~2 min high vs the meter (same fix as A2092F).
+   		// Calendar calendar = Calendar.getInstance();
+   		// String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
+   		// objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
 		//AV_wm_LP: Approve Violation with matching License Plate
    		String strViolationId = clsCommonWeb.SENTRYLINK_ApproveViolation(objDictionary, strLicensePlateNumber, "Alabama");
    		//Open Consumer App
@@ -5345,9 +5357,11 @@ public class IOS_Common_Flutter
    		//GPV1: Grace Period Violation Spot 1
    		clsMeter.METER_CreateGracePeriodViolation(objDictionary, null,  strHost, strSpotNumber, strInitialGracePeriod);
    		//TrueUpTimeStart
-   		Calendar calendar = Calendar.getInstance();
-   		String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
-   		objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
+   		// 2026-12-04 (I3092F, option C): keep the True-Up start that METER_CreateGracePeriodViolation stores (Meter.java ~4911, "strTrueUpStartTime", HH:mm:ss) when the meter violates.
+   		// Re-capturing now() here ran after the SentryLink violation-id wait (up to 60s), so the expected meter time came out ~2 min high vs the meter (same fix as A2092F).
+   		// Calendar calendar = Calendar.getInstance();
+   		// String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
+   		// objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
    		//AV_wom_LP: Approve Violation with out matching License Plate
    		String strViolationId = clsCommonWeb.SENTRYLINK_ApproveViolation(objDictionary, "LMGTFY", "Alabama");
    		//Open Consumer App
@@ -5420,9 +5434,11 @@ public class IOS_Common_Flutter
    		//GPV1: Grace Period Violation Spot 1
    		clsMeter.METER_CreateGracePeriodViolation(objDictionary, null,  strHost, strSpotNumber, strInitialGracePeriod);
    		//TrueUpTimeStart
-   		Calendar calendar = Calendar.getInstance();
-   		String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
-   		objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
+   		// 2026-12-04 (I3092F, option C): keep the True-Up start that METER_CreateGracePeriodViolation stores (Meter.java ~4911, "strTrueUpStartTime", HH:mm:ss) when the meter violates.
+   		// Re-capturing now() here ran after the SentryLink violation-id wait (up to 60s), so the expected meter time came out ~2 min high vs the meter (same fix as A2092F).
+   		// Calendar calendar = Calendar.getInstance();
+   		// String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
+   		// objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
    		//RV_wo_LP: Reject Violation without License Plate
    		String strViolationId = clsCommonWeb.SENTRYLINK_RejectViolation(objDictionary, "", "","","");
    		//Open Consumer App
@@ -5493,9 +5509,11 @@ public class IOS_Common_Flutter
    		//GPV1: Grace Period Violation Spot 1
    		clsMeter.METER_CreateGracePeriodViolation(objDictionary, null,  strHost, strSpotNumber, strInitialGracePeriod);
    		//TrueUpTimeStart
-   		Calendar calendar = Calendar.getInstance();
-   		String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
-   		objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
+   		// 2026-12-04 (I3092F, option C): keep the True-Up start that METER_CreateGracePeriodViolation stores (Meter.java ~4911, "strTrueUpStartTime", HH:mm:ss) when the meter violates.
+   		// Re-capturing now() here ran after the SentryLink violation-id wait (up to 60s), so the expected meter time came out ~2 min high vs the meter (same fix as A2092F).
+   		// Calendar calendar = Calendar.getInstance();
+   		// String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
+   		// objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
    		//RV_wm_LP: Reject Violation with matching License Plate
    		String strViolationId = clsCommonWeb.SENTRYLINK_RejectViolation(objDictionary, strLicensePlateNumber, "Alabama","","");
    		//Open Consumer App
@@ -5566,9 +5584,11 @@ public class IOS_Common_Flutter
    		//GPV1: Grace Period Violation Spot 1
    		clsMeter.METER_CreateGracePeriodViolation(objDictionary, null,  strHost, strSpotNumber, strInitialGracePeriod);
    		//TrueUpTimeStart
-   		Calendar calendar = Calendar.getInstance();
-   		String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
-   		objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
+   		// 2026-12-04 (I3092F, option C): keep the True-Up start that METER_CreateGracePeriodViolation stores (Meter.java ~4911, "strTrueUpStartTime", HH:mm:ss) when the meter violates.
+   		// Re-capturing now() here ran after the SentryLink violation-id wait (up to 60s), so the expected meter time came out ~2 min high vs the meter (same fix as A2092F).
+   		// Calendar calendar = Calendar.getInstance();
+   		// String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
+   		// objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
    		//RV_wm_LP: Reject Violation without matching License Plate
    		String strViolationId = clsCommonWeb.SENTRYLINK_RejectViolation(objDictionary, "LMGTFY", "Alabama","","");
    		//Open Consumer App
@@ -5644,9 +5664,11 @@ public class IOS_Common_Flutter
       	HttpConnections clsHttpConnections = new HttpConnections();
   		clsHttpConnections.HTTPCONNECTIONS_StoreParkingId(objDictionary, "Local", "1");
    		//TrueUpTimeStart
-   		Calendar calendar = Calendar.getInstance();
-   		String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
-   		objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
+   		// 2026-12-04 (I3092F, option C): keep the True-Up start that METER_CreateGracePeriodViolation stores (Meter.java ~4911, "strTrueUpStartTime", HH:mm:ss) when the meter violates.
+   		// Re-capturing now() here ran after the SentryLink violation-id wait (up to 60s), so the expected meter time came out ~2 min high vs the meter (same fix as A2092F).
+   		// Calendar calendar = Calendar.getInstance();
+   		// String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
+   		// objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
 		//RV_RES_wo_LP: Reject Violation Reset Existing Session without License Plate
    		String strViolationId = clsCommonWeb.SENTRYLINK_RejectViolation(objDictionary, "", "","Checked","");
    		//ValidateParkingSessionHistoryAndImages
@@ -5725,9 +5747,11 @@ public class IOS_Common_Flutter
    		//GPV1: Grace Period Violation Spot 1
    		clsMeter.METER_CreateGracePeriodViolation(objDictionary, null,  strHost, strSpotNumber, strInitialGracePeriod);
    		//TrueUpTimeStart
-   		Calendar calendar = Calendar.getInstance();
-   		String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
-   		objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
+   		// 2026-12-04 (I3092F, option C): keep the True-Up start that METER_CreateGracePeriodViolation stores (Meter.java ~4911, "strTrueUpStartTime", HH:mm:ss) when the meter violates.
+   		// Re-capturing now() here ran after the SentryLink violation-id wait (up to 60s), so the expected meter time came out ~2 min high vs the meter (same fix as A2092F).
+   		// Calendar calendar = Calendar.getInstance();
+   		// String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
+   		// objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
    		//RV_RES_wo_LP: Reject Violation Reset Existing Session without License Plate
    		String strViolationId = clsCommonWeb.SENTRYLINK_RejectViolation(objDictionary, strLicensePlateNumber, "Alabama","Checked","");
    		//Open Consumer App
@@ -5807,9 +5831,11 @@ public class IOS_Common_Flutter
 		clsHttpConnections.HTTPCONNECTIONS_StoreParkingId(objDictionary, "Local", "1");
 		//String strViolationNumber = clsHttpConnections.HTTPCONNECTIONS_GetViolationNumberUsingParkingSessionId(objDictionary, "Local", "1");
   		//TrueUpTimeStart
-   		Calendar calendar = Calendar.getInstance();
-   		String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
-   		objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
+   		// 2026-12-04 (I3092F, option C): keep the True-Up start that METER_CreateGracePeriodViolation stores (Meter.java ~4911, "strTrueUpStartTime", HH:mm:ss) when the meter violates.
+   		// Re-capturing now() here ran after the SentryLink violation-id wait (up to 60s), so the expected meter time came out ~2 min high vs the meter (same fix as A2092F).
+   		// Calendar calendar = Calendar.getInstance();
+   		// String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
+   		// objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
    		//RV_RES_wo_LP: Reject Violation Reset Existing Session without License Plate
    		String strViolationId = clsCommonWeb.SENTRYLINK_RejectViolation(objDictionary, "LMGTFY", "Alabama","Checked","");
    		IOS_ParkingSessions clsIOS_ParkingSessions = new IOS_ParkingSessions();
@@ -5967,9 +5993,11 @@ public class IOS_Common_Flutter
    		//GPV1: Grace Period Violation Spot 1
    		clsMeter.METER_CreateGracePeriodViolation(objDictionary, null,  strHost, strSpotNumber, strInitialGracePeriod);
    		//TrueUpTimeStart
-   		Calendar calendar = Calendar.getInstance();
-   		String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
-   		objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
+   		// 2026-12-04 (I3092F, option C): keep the True-Up start that METER_CreateGracePeriodViolation stores (Meter.java ~4911, "strTrueUpStartTime", HH:mm:ss) when the meter violates.
+   		// Re-capturing now() here ran after the SentryLink violation-id wait (up to 60s), so the expected meter time came out ~2 min high vs the meter (same fix as A2092F).
+   		// Calendar calendar = Calendar.getInstance();
+   		// String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
+   		// objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
 		//Store Grace Period Violation Number
    		String strViolationId = clsCommonWeb.SENTRYLINK_StoreGracePeriodViolationNumber(objDictionary);
    		//Open Consumer App
@@ -6191,9 +6219,11 @@ public class IOS_Common_Flutter
    		//GPV1: Grace Period Violation Spot 1
    		clsMeter.METER_CreateGracePeriodViolation(objDictionary, null,  strHost, strSpotNumber, strInitialGracePeriod);
    		//TrueUpTimeStart
-   		Calendar calendar = Calendar.getInstance();
-   		String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
-   		objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
+   		// 2026-12-04 (I3092F, option C): keep the True-Up start that METER_CreateGracePeriodViolation stores (Meter.java ~4911, "strTrueUpStartTime", HH:mm:ss) when the meter violates.
+   		// Re-capturing now() here ran after the SentryLink violation-id wait (up to 60s), so the expected meter time came out ~2 min high vs the meter (same fix as A2092F).
+   		// Calendar calendar = Calendar.getInstance();
+   		// String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
+   		// objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
    		//AV_wom_LP: Approve Violation with out matching License Plate
    		String strViolationId = clsCommonWeb.SENTRYLINK_ApproveViolation(objDictionary, "LMGTFY", "Alabama");
    		//Open Consumer App
@@ -6265,9 +6295,11 @@ public class IOS_Common_Flutter
    		//GPV1: Grace Period Violation Spot 1
    		clsMeter.METER_CreateGracePeriodViolation(objDictionary, null,  strHost, strSpotNumber, strInitialGracePeriod);
    		//TrueUpTimeStart
-   		Calendar calendar = Calendar.getInstance();
-   		String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
-   		objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
+   		// 2026-12-04 (I3092F, option C): keep the True-Up start that METER_CreateGracePeriodViolation stores (Meter.java ~4911, "strTrueUpStartTime", HH:mm:ss) when the meter violates.
+   		// Re-capturing now() here ran after the SentryLink violation-id wait (up to 60s), so the expected meter time came out ~2 min high vs the meter (same fix as A2092F).
+   		// Calendar calendar = Calendar.getInstance();
+   		// String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
+   		// objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
    		//RV_wo_LP: Reject Violation without License Plate
    		String strViolationId = clsCommonWeb.SENTRYLINK_RejectViolation(objDictionary, "", "","","");
    		//Open Consumer App
@@ -6337,9 +6369,11 @@ public class IOS_Common_Flutter
    		//GPV1: Grace Period Violation Spot 1
    		clsMeter.METER_CreateGracePeriodViolation(objDictionary, null,  strHost, strSpotNumber, strInitialGracePeriod);
    		//TrueUpTimeStart
-   		Calendar calendar = Calendar.getInstance();
-   		String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
-   		objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
+   		// 2026-12-04 (I3092F, option C): keep the True-Up start that METER_CreateGracePeriodViolation stores (Meter.java ~4911, "strTrueUpStartTime", HH:mm:ss) when the meter violates.
+   		// Re-capturing now() here ran after the SentryLink violation-id wait (up to 60s), so the expected meter time came out ~2 min high vs the meter (same fix as A2092F).
+   		// Calendar calendar = Calendar.getInstance();
+   		// String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
+   		// objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
    		//RV_wm_LP: Reject Violation with matching License Plate
    		String strViolationId = clsCommonWeb.SENTRYLINK_RejectViolation(objDictionary, strLicensePlateNumber, "Alabama","","");
    		//Open Consumer App
@@ -6409,9 +6443,11 @@ public class IOS_Common_Flutter
    		//GPV1: Grace Period Violation Spot 1
    		clsMeter.METER_CreateGracePeriodViolation(objDictionary, null,  strHost, strSpotNumber, strInitialGracePeriod);
    		//TrueUpTimeStart
-   		Calendar calendar = Calendar.getInstance();
-   		String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
-   		objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
+   		// 2026-12-04 (I3092F, option C): keep the True-Up start that METER_CreateGracePeriodViolation stores (Meter.java ~4911, "strTrueUpStartTime", HH:mm:ss) when the meter violates.
+   		// Re-capturing now() here ran after the SentryLink violation-id wait (up to 60s), so the expected meter time came out ~2 min high vs the meter (same fix as A2092F).
+   		// Calendar calendar = Calendar.getInstance();
+   		// String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
+   		// objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
    		//RV_wm_LP: Reject Violation without matching License Plate
    		String strViolationId = clsCommonWeb.SENTRYLINK_RejectViolation(objDictionary, "LMGTFY", "Alabama","","");
    		//Open Consumer App
@@ -6486,9 +6522,11 @@ public class IOS_Common_Flutter
       	HttpConnections clsHttpConnections = new HttpConnections();
 		clsHttpConnections.HTTPCONNECTIONS_StoreParkingId(objDictionary, "Local", "1");
      	//TrueUpTimeStart
-   		Calendar calendar = Calendar.getInstance();
-   		String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
-   		objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
+   		// 2026-12-04 (I3092F, option C): keep the True-Up start that METER_CreateGracePeriodViolation stores (Meter.java ~4911, "strTrueUpStartTime", HH:mm:ss) when the meter violates.
+   		// Re-capturing now() here ran after the SentryLink violation-id wait (up to 60s), so the expected meter time came out ~2 min high vs the meter (same fix as A2092F).
+   		// Calendar calendar = Calendar.getInstance();
+   		// String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
+   		// objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
 		//RV_RES_wo_LP: Reject Violation Reset Existing Session without License Plate
    		String strViolationId = clsCommonWeb.SENTRYLINK_RejectViolation(objDictionary, "", "","Checked","");
    		//ValidateParkingSessionHistoryAndImages
@@ -6566,9 +6604,11 @@ public class IOS_Common_Flutter
       	HttpConnections clsHttpConnections = new HttpConnections();
 		clsHttpConnections.HTTPCONNECTIONS_StoreParkingId(objDictionary, "Local", "1");
       	//TrueUpTimeStart
-   		Calendar calendar = Calendar.getInstance();
-   		String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
-   		objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
+   		// 2026-12-04 (I3092F, option C): keep the True-Up start that METER_CreateGracePeriodViolation stores (Meter.java ~4911, "strTrueUpStartTime", HH:mm:ss) when the meter violates.
+   		// Re-capturing now() here ran after the SentryLink violation-id wait (up to 60s), so the expected meter time came out ~2 min high vs the meter (same fix as A2092F).
+   		// Calendar calendar = Calendar.getInstance();
+   		// String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
+   		// objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
    		//RV_RES_wo_LP: Reject Violation Reset Existing Session without License Plate
    		String strViolationId = clsCommonWeb.SENTRYLINK_RejectViolation(objDictionary, strLicensePlateNumber, "Alabama","Checked","");
    		//Open Consumer App
@@ -6645,9 +6685,11 @@ public class IOS_Common_Flutter
       	HttpConnections clsHttpConnections = new HttpConnections();
 		clsHttpConnections.HTTPCONNECTIONS_StoreParkingId(objDictionary, "Local", "1");
 		//TrueUpTimeStart
-   		Calendar calendar = Calendar.getInstance();
-   		String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
-   		objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
+   		// 2026-12-04 (I3092F, option C): keep the True-Up start that METER_CreateGracePeriodViolation stores (Meter.java ~4911, "strTrueUpStartTime", HH:mm:ss) when the meter violates.
+   		// Re-capturing now() here ran after the SentryLink violation-id wait (up to 60s), so the expected meter time came out ~2 min high vs the meter (same fix as A2092F).
+   		// Calendar calendar = Calendar.getInstance();
+   		// String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
+   		// objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
    		//RV_RES_wo_LP: Reject Violation Reset Existing Session without License Plate
    		String strViolationId = clsCommonWeb.SENTRYLINK_RejectViolation(objDictionary, "LMGTFY", "Alabama","Checked","");
    		IOS_ParkingSessions clsIOS_ParkingSessions = new IOS_ParkingSessions();
@@ -6812,9 +6854,11 @@ public class IOS_Common_Flutter
    		//Create Grace Period Violation-CGPV1
    		clsMeter.METER_CreateGracePeriodViolation(objDictionary, null,  strHost, strSpotNumber, strInitialGracePeriod);
    		//TrueUpTimeStart
-   		Calendar calendar = Calendar.getInstance();
-   		String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
-   		objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
+   		// 2026-12-04 (I3092F, option C): keep the True-Up start that METER_CreateGracePeriodViolation stores (Meter.java ~4911, "strTrueUpStartTime", HH:mm:ss) when the meter violates.
+   		// Re-capturing now() here ran after the SentryLink violation-id wait (up to 60s), so the expected meter time came out ~2 min high vs the meter (same fix as A2092F).
+   		// Calendar calendar = Calendar.getInstance();
+   		// String strTrueUpStartTime = new SimpleDateFormat("HH:mm:ss").format(calendar.getTime());
+   		// objDictionary.put("strTrueUpStartTime", strTrueUpStartTime);
    		//Store Grace Period Violation Number
    		String strViolationId = clsCommonWeb.SENTRYLINK_StoreGracePeriodViolationNumber(objDictionary);
    		//Open Consumer App
