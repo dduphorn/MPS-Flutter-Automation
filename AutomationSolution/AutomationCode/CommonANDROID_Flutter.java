@@ -2882,8 +2882,35 @@ public class CommonANDROID_Flutter
 				"Expected an API/network error, Retry, or a usable degraded screen after " + strContext);
 	}
 
+	// 2026-12-05 (A5218F): the app reports an API failure with a modal "Network error occurred. Please check your internet connection." dialog that only has Ok (no Retry).
+	// Nothing dismissed it, so the next bottom-nav tap (Account) was blocked and the test failed. Dismiss it only when that dialog text is showing; no-op otherwise.
+	public boolean SENTRYMOBILE_DismissNetworkErrorDialogIfPresent(AppiumDriver androidDriver)
+	{
+		return SENTRYMOBILE_DismissNetworkErrorDialogIfPresent(androidDriver, 3);
+	}
+
+	// 2026-12-05 (A5218F rerun): the dialog can appear several seconds after the API call fails (it came after the 3 s probe and blocked the Account tap),
+	// so callers that expect it can wait longer. The 3 s default above is kept for SENTRYMOBILE_ClickRetryIfPresent and other callers.
+	public boolean SENTRYMOBILE_DismissNetworkErrorDialogIfPresent(AppiumDriver androidDriver, int intTimeoutSeconds)
+	{
+		try
+		{
+			WebDriverWait wait = new WebDriverWait(androidDriver, Duration.ofSeconds(intTimeoutSeconds));
+			wait.until(ExpectedConditions.presenceOfElementLocated(By.xpath("//*[contains(@content-desc, 'Network error occurred') or contains(@text, 'Network error occurred')]")));
+		}
+		catch (Exception e)
+		{
+			return false;
+		}
+		boolean clicked = SENTRYMOBILE_ClickIfPresent(androidDriver, "//*[@content-desc='Ok' or @content-desc='OK' or @text='Ok' or @text='OK']", 4);
+		Reporter.log(clicked ? "Dismissed the 'Network error occurred' dialog (Ok)" : "The 'Network error occurred' dialog was showing but its Ok button could not be clicked");
+		return clicked;
+	}
+
 	public boolean SENTRYMOBILE_ClickRetryIfPresent(AppiumDriver androidDriver)
 	{
+		// 2026-12-05 (A5218F): clear the Ok-only network error dialog first so a Retry underneath (or the next navigation) is reachable
+		SENTRYMOBILE_DismissNetworkErrorDialogIfPresent(androidDriver);
 		boolean clicked = SENTRYMOBILE_ClickIfPresent(androidDriver, "//*[contains(@content-desc, 'Retry') or contains(@text, 'Retry') or contains(@content-desc, 'Try again') or contains(@text, 'Try again')]", 4);
 		if (clicked)
 		{
@@ -3539,7 +3566,9 @@ public class CommonANDROID_Flutter
      	{
     		clsCommonMobile.PopulateScrollableListbox(objDictionary,androidDriver, "Review and Pay", "Select Payment Option", "Other Payment Options");
     		clsCommonMobile.ClickButton(objDictionary, androidDriver, "Review and Pay", "Proceed", 1);
-    		clsCommonMobile.GlobalWait(objDictionary, androidDriver, "Parking Sessions", "{TextExists} Parking Sessions~Parking Session Details", 80);
+    		// 2026-12-05 (A4002F): moved the Parking Sessions wait below the payment steps. Here it ran right after Proceed, while the Saved Cards sheet was still up and before
+    		// More Payment Options/Google Pay/card were tapped, so it always timed out after 80 s. It now runs after Pay (Google Pay) or Yes (card), like the FusionAI Mobile Account branch.
+    		// clsCommonMobile.GlobalWait(objDictionary, androidDriver, "Parking Sessions", "{TextExists} Parking Sessions~Parking Session Details", 80);
      		String strConditionalValue = clsCommonMobile.ConditionalStepButton(objDictionary, androidDriver, "Review and Pay", "More Payment Options", 1, "Exists", "");
 			if(strConditionalValue.equals("True"))
 			{
@@ -3558,6 +3587,8 @@ public class CommonANDROID_Flutter
 			    clsCommonMobile.ClickButton(objDictionary, androidDriver, "Card Details", "Add Card", 1);
 			    clsCommonMobile.ClickLink(objDictionary, androidDriver, "Review and Pay", "Yes", 1);
     		}
+    		//Wait For Parking Session Details after the alternate payment completes (A4002F/A4004F)
+    		clsCommonMobile.GlobalWait(objDictionary, androidDriver, "Parking Sessions", "{TextExists} Parking Sessions~Parking Session Details", 80);
       	}
      	//Set Start and End Times
      	java.time.LocalDateTime dtPurchase = java.time.LocalDateTime.now().truncatedTo(ChronoUnit.MINUTES);

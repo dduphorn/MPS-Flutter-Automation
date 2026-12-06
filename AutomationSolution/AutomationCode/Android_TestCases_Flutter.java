@@ -7620,11 +7620,34 @@ public class Android_TestCases_Flutter
 			clsCommonMobile.NavigateToPageUsingMenuButtons(objDictionary, androidDriver, "Sessions");
 			try { Thread.sleep(4000); } catch (Exception e) {}
 			clsCommonMobile.SENTRYMOBILE_AssertAppDidNotCrash(objDictionary, androidDriver, "Sessions with invalid Private DNS");
-			clsCommonMobile.SENTRYMOBILE_AssertApiErrorOrUsableDegrade(objDictionary, androidDriver, "Sessions with invalid Private DNS");
+			// 2026-12-05 (A5218F rerun): the "Network error occurred" dialog is the expected degraded UI, but it shows up several seconds late
+			// (after the old checks and the DNS restore), then blocked the Account tap. Wait up to 30 s for it here and tap Ok; otherwise use the usable-screen pass.
+			if (clsCommonMobile.SENTRYMOBILE_DismissNetworkErrorDialogIfPresent(androidDriver, 30))
+			{
+				Reporter.log("Expected degraded UI: 'Network error occurred' dialog was shown with invalid Private DNS and dismissed with Ok");
+			}
+			else
+			{
+				clsCommonMobile.SENTRYMOBILE_AssertApiErrorOrUsableDegrade(objDictionary, androidDriver, "Sessions with invalid Private DNS");
+			}
 
 			clsADBcommands.SENTRYMOBILE_RESTORE_PRIVATE_DNS(objDictionary);
+			// The app can raise the dialog again for a request that was still in flight when DNS was restored
+			clsCommonMobile.SENTRYMOBILE_DismissNetworkErrorDialogIfPresent(androidDriver, 10);
 			clsCommonMobile.SENTRYMOBILE_ClickRetryIfPresent(androidDriver);
-			clsCommonMobile.NavigateToPageUsingMenuButtons(objDictionary, androidDriver, "Account");
+			// Account tap with up to two dismiss-and-retry attempts; the last attempt uses the standard navigation so a real failure is still reported
+			boolean blnAccountOpened = false;
+			for (int intAttempt = 1; intAttempt <= 2 && !blnAccountOpened; intAttempt++)
+			{
+				blnAccountOpened = clsCommonMobile.SENTRYMOBILE_ClickIfPresent(androidDriver, "//*[contains(@content-desc, 'Account')]", 10);
+				if (!blnAccountOpened)
+				{
+					Reporter.log("Account tab not reachable (attempt " + intAttempt + "); dismissing a network error dialog if present and retrying");
+					clsCommonMobile.SENTRYMOBILE_DismissNetworkErrorDialogIfPresent(androidDriver, 5);
+				}
+			}
+			if (blnAccountOpened) {Reporter.log("Navigated to the (Account) page correctly");}
+			else {clsCommonMobile.NavigateToPageUsingMenuButtons(objDictionary, androidDriver, "Account");}
 			clsCommonMobile.SENTRYMOBILE_AssertAppDidNotCrash(objDictionary, androidDriver, "Account after restoring Private DNS");
 		}
 		finally
