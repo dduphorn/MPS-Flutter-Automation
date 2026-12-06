@@ -2457,7 +2457,8 @@ public class CommonWeb {
 				strGmailUserName = strMobileDeviceType.substring(0, 1).toLowerCase() + "sentryquality@gmail.com";
 				if (strGmailUserName.equals("isentryquality@gmail.com")) {
 					//This is the App password Use Chat GPT and ask this: How do you setup a App password in gmail?
-					strGmailPassword = "lkujizefoqxbcazc";
+					strGmailUserName = "isentryquality@gmail.com";//FireS@le isentryquality2@gmail.com
+					strGmailPassword = "jsjxnsfdcdgxnxpq";
 				} 
 				else if (strGmailUserName.equals("asentryquality@gmail.com")) {
 					strGmailPassword = "cabgtxpfnbcffray";
@@ -15543,7 +15544,8 @@ public class CommonWeb {
 				switch (strEnvironment)
 		 		{
 		 			case "QA":
-		 				return "https://"+strMunicipalitySubdomain+".quality.sentry-link.com/parker/payment_website"; 
+		 				//return "https://"+strMunicipalitySubdomain+".quality.sentry-link.com/parker/payment_website"; 
+		 				return "https://mps.quality.sentry-link.com/parker/payment_website";
 	 				case "SG":
 		 				return "https://"+strMunicipalitySubdomain+".staging.sentry-link.com/parker/payment_website"; 
 		 			case "PROD":
