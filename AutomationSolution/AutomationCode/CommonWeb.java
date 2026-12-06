@@ -1271,7 +1271,7 @@ public class CommonWeb {
   	    }
   		else
   		{
-  			if(strRemainParkedShortSession.equals("True")){clsMeter.METER_MeterWaitWithMessage(objDictionary,15, "Error Remain Parked (15) seconds-Spot 1");}
+  			if(strRemainParkedShortSession.equals("True")){clsMeter.METER_MeterWaitWithMessage(objDictionary,5, "Error Remain Parked (15) seconds-Spot 1");}
   			Assert.fail(strErrorMsg);
   		}
   	}
