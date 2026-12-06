@@ -673,7 +673,14 @@ public class ADB_Commands
 	    try {
 	        if (!"True".equals(objDictionary.get("strOriginalPrivateDnsCaptured"))) {
 	            objDictionary.put("strOriginalPrivateDnsMode", runAdbShell(objDictionary, "settings", "get", "global", "private_dns_mode"));
-	            objDictionary.put("strOriginalPrivateDnsSpecifier", runAdbShell(objDictionary, "settings", "get", "global", "private_dns_specifier"));
+	            String strCurrentSpecifier = runAdbShell(objDictionary, "settings", "get", "global", "private_dns_specifier");
+	            // 2026-12-05 (A5218F rerun): a dns.invalid left behind by an earlier interrupted run was captured as the "original" and restored again.
+	            // Treat the test's invalid value as unset so restore deletes the specifier instead.
+	            if (strCurrentSpecifier != null && NegativeInputCases.PRIVATE_DNS_INVALID.equalsIgnoreCase(strCurrentSpecifier.trim())) {
+	                Reporter.log("Existing private_dns_specifier was the test value (" + strCurrentSpecifier.trim() + "); treating the original as unset");
+	                strCurrentSpecifier = "null";
+	            }
+	            objDictionary.put("strOriginalPrivateDnsSpecifier", strCurrentSpecifier);
 	            objDictionary.put("strOriginalPrivateDnsCaptured", "True");
 	        }
 	        objDictionary.put("strAdbChangedPrivateDns", "True");
@@ -704,6 +711,11 @@ public class ADB_Commands
 	        String originalSpecifier = objDictionary.get("strOriginalPrivateDnsSpecifier");
 	        if (originalSpecifier != null && !originalSpecifier.trim().isEmpty() && !"null".equalsIgnoreCase(originalSpecifier.trim())) {
 	            runAdbShell(objDictionary, "settings", "put", "global", "private_dns_specifier", originalSpecifier.trim());
+	        }
+	        else {
+	            // 2026-12-05 (A5218F): no original specifier, so delete it instead of leaving the test value (e.g. dns.invalid) behind,
+	            // which would silently break networking if private_dns_mode is later set to hostname.
+	            runAdbShell(objDictionary, "settings", "delete", "global", "private_dns_specifier");
 	        }
 	        Reporter.log("Restored private DNS mode=" + originalMode + " specifier=" + originalSpecifier);
 	    } catch (Exception e) {
