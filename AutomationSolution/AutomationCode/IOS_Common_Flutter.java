@@ -8439,6 +8439,7 @@ public class IOS_Common_Flutter
     	IOS_Common_Flutter clsCommonMobile = new IOS_Common_Flutter();
    		CommonWeb clsCommonWeb = new CommonWeb();
    		Meter clsMeter = new Meter();
+   		HttpConnections clsHttpConnections = new HttpConnections();
    		clsCommonMobile.SENTRYMOBILE_AddReportVariables(objDictionary);
    		Reporter.log("***************TestCase Description********************************************");
    		Reporter.log("FTFP10: Free Time First Payment 10                                               ");
@@ -8473,6 +8474,15 @@ public class IOS_Common_Flutter
   		clsCommonWeb.SENTRYLINK_UpdateTicketingServices(objDictionary,"Checked");
   		//ExitSpotAndSetMeterRateBlocks
   		objDictionary.put("strTrueUp", "False");
+  		//Delete Reservation Remove Permit
+		String strPayByPlate = "True";objDictionary.put("strPayByPlate", strPayByPlate);
+		clsMeter.METER_ExecutePythonScriptAgainstMeter(objDictionary,strHost,"settings_set_setting_true.py PARKING_PAY_BY_PLATE");
+		String strReservationExists = clsMeter.METER_CheckIfReservationExists(objDictionary,"Local","1");
+		if(strReservationExists.equals("True"))
+  		{
+  			String strPermitId = clsMeter.METER_GetPermitId(objDictionary,"Local", "1");
+  			clsHttpConnections.JsonMeteDeletePermit(objDictionary,strPermitId);
+  		}
 		clsCommonWeb.SENTRYLINK_ExitSpotSetMeterRateBlocksOpenMeterInBrowse(objDictionary,  strMaximumDuration, strCoinTimePuchaseLimit, strFreeTimeFirstPayment, strMeterIncrementTime, strInitialGracePeriod, strViolationGracePeriod, strHandicapInitialGracePeriod, strHandicapViolationGrace, strNoParkingGrace,strSetImageSendBeforeViolation,strParkingShortSessionSec, strUnlockValue, strUnlockTime, strUnlockMax,"Local");
 		//Create Parker User
    		clsCommonWeb.SENTRYLINK_CreateUserParker(objDictionary);
@@ -8481,8 +8491,7 @@ public class IOS_Common_Flutter
   		//GPV1: Grace Period Violation Spot 1
    		clsMeter.METER_CreateGracePeriodViolation(objDictionary, null,  strHost, strSpotNumber, strInitialGracePeriod);
    		//Store Parking Id
-      	HttpConnections clsHttpConnections = new HttpConnections();
-		clsHttpConnections.HTTPCONNECTIONS_StoreParkingId(objDictionary, "Local", "1");
+      	clsHttpConnections.HTTPCONNECTIONS_StoreParkingId(objDictionary, "Local", "1");
       	//RV_RES_wo_LP: Reject Violation Reset Existing Session without License Plate
    		String strViolationId = clsCommonWeb.SENTRYLINK_RejectViolation(objDictionary, "", "","Checked","");
    		//ValidateViolationParkingSessionHistoryAndImages
