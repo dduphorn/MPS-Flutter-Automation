@@ -4471,7 +4471,9 @@ public class IOS_TestCases_Flutter
   		{
   			LocalTime startTime = LocalTime.parse(strReservationStartTime, DateTimeFormatter.ofPattern("HH:mm:ss"));
   		    LocalDate date = LocalDate.now();
-  		    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM d, hh:mm a");
+  		    //2026-12-06 I3203F: app shows day as two digits (Dec 06); "MMM d" gave "Dec 6" and the End Time never matched on days 1-9
+  		    //DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM d, hh:mm a");
+  		    DateTimeFormatter formatter = DateTimeFormatter.ofPattern("MMM dd, hh:mm a");
   		    LocalDateTime endDateTime = date.atTime(startTime).plus(60, ChronoUnit.MINUTES);
   		    strEndTime = endDateTime.format(formatter);
 		}
