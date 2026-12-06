@@ -9511,6 +9511,14 @@ public class IOS_Common_Flutter
 //		clsMeter.METER_MeterWaitWithMessage(objDictionary,intInitialGracePeriod, "Waiting for grace period violation-Spot");
      	try {Thread.sleep(2000);}catch (Exception e) {}
      	clsCommonMobile.ClickButton(objDictionary, iosDriver, "Choose Parking Duration", "Proceed", 1);
+     	//2026-12-05 I3040F: Flutter sometimes ignores the Proceed tap on Choose Parking Duration (pay-then-park); wait for Review and Pay (Parking Fee) and retap once if still on Choose Parking Duration
+     	boolean blnReviewAndPayShown = false;
+     	try {new WebDriverWait(iosDriver, Duration.ofSeconds(8)).until(ExpectedConditions.presenceOfElementLocated(By.xpath("//XCUIElementTypeStaticText[@name='Parking Fee']"))); blnReviewAndPayShown = true;} catch (Exception e) {}
+     	if(!blnReviewAndPayShown && !iosDriver.findElements(By.xpath("//XCUIElementTypeStaticText[@name='Proceed']")).isEmpty())
+     	{
+     		Reporter.log("<font color='orange'>Proceed on Choose Parking Duration was ignored (still on Choose Parking Duration); tapping Proceed again</font>");
+     		clsCommonMobile.ClickButton(objDictionary, iosDriver, "Choose Parking Duration", "Proceed", 1);
+     	}
      	//Validate First Payment Dialog
      	String strMeterNextRateCost = clsMeter.GetMeterNextRateCost(objDictionary);
      	double dblMeterNextRateCost = Double.parseDouble(strMeterNextRateCost) / 100;
@@ -11044,6 +11052,14 @@ public class IOS_Common_Flutter
      	clsCommonMobile.VALIDATIONS_MeterPayment_MaxTime(objDictionary, iosDriver, 0, intMaximumDuration,0);
      	try {Thread.sleep(1000);}catch (Exception e) {}
      	clsCommonMobile.ClickButton(objDictionary, iosDriver, "Choose Parking Duration", "Proceed", 1);
+     	//2026-12-05 I3040F: Flutter sometimes ignores the Proceed tap on Choose Parking Duration (park-then-pay); wait for Review and Pay (Parking Fee) and retap once if still on Choose Parking Duration
+     	boolean blnReviewAndPayShown = false;
+     	try {new WebDriverWait(iosDriver, Duration.ofSeconds(8)).until(ExpectedConditions.presenceOfElementLocated(By.xpath("//XCUIElementTypeStaticText[@name='Parking Fee']"))); blnReviewAndPayShown = true;} catch (Exception e) {}
+     	if(!blnReviewAndPayShown && !iosDriver.findElements(By.xpath("//XCUIElementTypeStaticText[@name='Proceed']")).isEmpty())
+     	{
+     		Reporter.log("<font color='orange'>Proceed on Choose Parking Duration was ignored (still on Choose Parking Duration); tapping Proceed again</font>");
+     		clsCommonMobile.ClickButton(objDictionary, iosDriver, "Choose Parking Duration", "Proceed", 1);
+     	}
      	//Validate First Payment Dialog
      	String strMeterNextRateCost = clsMeter.GetMeterNextRateCost(objDictionary);
      	double dblMeterNextRateCost = Double.parseDouble(strMeterNextRateCost) / 100;
