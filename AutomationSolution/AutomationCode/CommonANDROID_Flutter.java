@@ -550,15 +550,115 @@ public class CommonANDROID_Flutter
 		if(strDeviceAppiumPort == null)
 		{strDeviceAppiumPort = System.getProperty("strDeviceAppiumPort");}
 		//Test Code Connection refused (Connection refused)
-		String[] command3 = {"sh", "-c", "ps -ef | grep "+strDeviceAppiumPort+"| awk '{print $2'} | xargs kill -9"};
+		// P4006F: the old "ps -ef | grep <port> | xargs kill -9" matched any process containing the port and,
+		// because Appium never got to clean up, left its "adb logcat" children and forwards behind. Those piled up
+		// until the adb server ran out of file descriptors ("adb: protocol fault ... Connection reset by peer").
+		// Stop only the Appium server on this port, gracefully first, then clean up orphaned logcat streams.
+		//String[] command3 = {"sh", "-c", "ps -ef | grep "+strDeviceAppiumPort+"| awk '{print $2'} | xargs kill -9"};
 		try 
 		{
-			Runtime.getRuntime().exec(command3);
+			stopAppiumServerOnPort(strDeviceAppiumPort);
 			System.out.println("Appium server stopped. Port("+strDeviceAppiumPort+")");
-		}catch (IOException e) {e.printStackTrace();}
+		}catch (Exception e) {e.printStackTrace();}
 		try {Thread.sleep(5000);}catch (Exception e) {}
+		killOrphanedAdbLogcats(objDictionary.get("strAndroidUdid"));
 		String timeStamp = new SimpleDateFormat("HH.mm.ss").format(new Date());
 		Reporter.log("Appium server stopped-"+timeStamp);
+	}
+	// Finds the Appium server listening on the given port (exact "--port <port>" / "-p <port>" match or the
+	// LISTEN socket owner), sends SIGTERM, waits up to ~5 seconds, then SIGKILLs any survivors.
+	private void stopAppiumServerOnPort(String strPort) {
+	    if (strPort == null || strPort.trim().isEmpty()) {
+	        System.out.println("stopAppiumServerOnPort: no Appium port set, nothing to stop");
+	        return;
+	    }
+	    String port = strPort.trim();
+	    List<String> pids = new ArrayList<String>();
+	    try {
+	        java.util.regex.Pattern portArg = java.util.regex.Pattern.compile("(^|\\s)(--port|-p)(\\s+|=)" + java.util.regex.Pattern.quote(port) + "(\\s|$)");
+	        for (String line : runHostCommand("ps", "-axo", "pid=,command=").split("\n")) {
+	            String trimmed = line.trim();
+	            int space = trimmed.indexOf(' ');
+	            if (space <= 0) {
+	                continue;
+	            }
+	            String pid = trimmed.substring(0, space).trim();
+	            String cmd = trimmed.substring(space + 1);
+	            if (cmd.toLowerCase().contains("appium") && portArg.matcher(cmd).find() && !pids.contains(pid)) {
+	                pids.add(pid);
+	            }
+	        }
+	    } catch (Exception e) {
+	        System.out.println("stopAppiumServerOnPort: could not list processes: " + e.getMessage());
+	    }
+	    try {
+	        for (String pid : runHostCommand("lsof", "-ti", "tcp:" + port, "-sTCP:LISTEN").split("\n")) {
+	            if (pid.trim().matches("\\d+") && !pids.contains(pid.trim())) {
+	                pids.add(pid.trim());
+	            }
+	        }
+	    } catch (Exception e) {
+	        System.out.println("stopAppiumServerOnPort: lsof check failed: " + e.getMessage());
+	    }
+	    String self = String.valueOf(ProcessHandle.current().pid());
+	    pids.remove(self);
+	    if (pids.isEmpty()) {
+	        System.out.println("stopAppiumServerOnPort: no Appium server found on port " + port);
+	        return;
+	    }
+	    System.out.println("stopAppiumServerOnPort: SIGTERM to " + pids + " (port " + port + ")");
+	    for (String pid : pids) {
+	        try { runHostCommand("kill", "-TERM", pid); } catch (Exception e) { System.out.println("SIGTERM " + pid + " failed: " + e.getMessage()); }
+	    }
+	    long deadline = System.currentTimeMillis() + 5000;
+	    List<String> alive = new ArrayList<String>(pids);
+	    while (!alive.isEmpty() && System.currentTimeMillis() < deadline) {
+	        try { Thread.sleep(250); } catch (InterruptedException ie) { Thread.currentThread().interrupt(); break; }
+	        alive.removeIf(pid -> !ProcessHandle.of(Long.parseLong(pid)).map(ProcessHandle::isAlive).orElse(false));
+	    }
+	    for (String pid : alive) {
+	        System.out.println("stopAppiumServerOnPort: " + pid + " still running after SIGTERM, sending SIGKILL");
+	        try { runHostCommand("kill", "-9", pid); } catch (Exception e) { System.out.println("SIGKILL " + pid + " failed: " + e.getMessage()); }
+	    }
+	}
+	// Kills "adb ... -s <udid> logcat" processes whose parent has exited (PPID 1). Appium starts one per session;
+	// when Appium is killed they are orphaned and each keeps a connection open on the adb server.
+	private void killOrphanedAdbLogcats(String strAndroidUdid) {
+	    if (strAndroidUdid == null || strAndroidUdid.trim().isEmpty()) {
+	        return;
+	    }
+	    String udid = strAndroidUdid.trim();
+	    int killed = 0;
+	    try {
+	        for (String line : runHostCommand("ps", "-axo", "pid=,ppid=,command=").split("\n")) {
+	            String[] parts = line.trim().split("\\s+", 3);
+	            if (parts.length < 3 || !"1".equals(parts[1])) {
+	                continue;
+	            }
+	            String cmd = " " + parts[2] + " ";
+	            if (cmd.contains("adb") && cmd.contains(" logcat ") && cmd.contains(" -s " + udid + " ")) {
+	                try { runHostCommand("kill", "-TERM", parts[0]); killed++; } catch (Exception e) { System.out.println("Could not stop orphaned logcat " + parts[0] + ": " + e.getMessage()); }
+	            }
+	        }
+	    } catch (Exception e) {
+	        System.out.println("killOrphanedAdbLogcats: could not list processes: " + e.getMessage());
+	    }
+	    if (killed > 0) {
+	        System.out.println("Stopped " + killed + " orphaned adb logcat process(es) for " + udid);
+	        Reporter.log("Stopped " + killed + " orphaned adb logcat process(es) for " + udid);
+	    }
+	}
+	private String runHostCommand(String... command) throws IOException, InterruptedException {
+	    Process process = new ProcessBuilder(command).redirectErrorStream(true).start();
+	    StringBuilder output = new StringBuilder();
+	    try (BufferedReader reader = new BufferedReader(new InputStreamReader(process.getInputStream()))) {
+	        String line;
+	        while ((line = reader.readLine()) != null) {
+	            output.append(line).append("\n");
+	        }
+	    }
+	    process.waitFor(10, TimeUnit.SECONDS);
+	    return output.toString();
 	}
 	public void startServer(Map<String, String> objDictionary) {
 	    String strDeviceAppiumPort = objDictionary.get("strDeviceAppiumPort");
@@ -1132,8 +1232,43 @@ public class CommonANDROID_Flutter
 	    // The host port may still be forwarded on the other phone. Removing it only on this UDID leaves the new session talking to the wrong device.
 	    releaseHostPort(adbPath, systemPort);
 	    releaseHostPort(adbPath, mjpegPort);
+	    // P4006F: crashed or breakpoint sessions leave one UiAutomator2 forward per run and an orphaned logcat stream.
+	    removeUiAutomatorForwards(adbPath, strAndroidUdid);
+	    killOrphanedAdbLogcats(strAndroidUdid);
 	    try { Thread.sleep(1000); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
 	    Reporter.log("Cleared stale app session on " + strAndroidUdid);
+	}
+	// Removes every forward from this device to the UiAutomator2 server port (tcp:6790), not just this run's systemPort.
+	private void removeUiAutomatorForwards(String adbPath, String strAndroidUdid) {
+	    if (strAndroidUdid == null || strAndroidUdid.trim().isEmpty()) {
+	        return;
+	    }
+	    String udid = strAndroidUdid.trim();
+	    try {
+	        String forwards = executeAdbCommand(adbPath + " -s " + udid + " forward --list");
+	        List<String> hostPorts = hostPortsForwardedTo(forwards, udid, "tcp:6790");
+	        for (String hostPort : hostPorts) {
+	            runAdbQuiet(String.format("%s -s %s forward --remove %s", adbPath, udid, hostPort));
+	        }
+	        if (!hostPorts.isEmpty()) {
+	            System.out.println("Removed " + hostPorts.size() + " stale UiAutomator2 forward(s) on " + udid);
+	        }
+	    } catch (Exception e) {
+	        System.out.println("Could not clear UiAutomator2 forwards on " + udid + ": " + e.getMessage());
+	    }
+	}
+	static List<String> hostPortsForwardedTo(String forwardList, String serial, String devicePort) {
+	    List<String> hostPorts = new ArrayList<String>();
+	    if (forwardList == null || serial == null || devicePort == null) {
+	        return hostPorts;
+	    }
+	    for (String line : forwardList.split("\n")) {
+	        String[] parts = line.trim().split("\\s+");
+	        if (parts.length >= 3 && serial.equals(parts[0]) && devicePort.equals(parts[2]) && !hostPorts.contains(parts[1])) {
+	            hostPorts.add(parts[1]);
+	        }
+	    }
+	    return hostPorts;
 	}
 	private void releaseHostPort(String adbPath, String hostPort) {
 	    if (hostPort == null || hostPort.trim().isEmpty()) {
@@ -3711,7 +3846,10 @@ public class CommonANDROID_Flutter
 					// java.time.LocalDateTime dtEnd = blnFreeStartCaps ? dtFreeStart.minusMinutes(1) : dtMaxEnd;
 					// 2026-12-04 (I3076F/A20xx): the meter ends a capped session at payment time + minutes to free start rounded up (e.g. paid 12:57:58, free 13:09 -> 12 min -> ends 13:09:58),
 					// which lands at about free start, not free start - 1. Expected meter minutes and End Time now use the free start.
-					java.time.LocalDateTime dtEnd = blnFreeStartCaps ? dtFreeStart : dtMaxEnd;
+					//2026-12-06 I3084F/A2084F: free start after purchase + increment (but before + FTFP) -> meter grants the full increment and drops the FTFP, so the session ends at purchase + increment; free start before purchase + increment (I3076F) still ends at free start
+					//java.time.LocalDateTime dtEnd = blnFreeStartCaps ? dtFreeStart : dtMaxEnd;
+					java.time.LocalDateTime dtIncEnd = dtPurchase.plusMinutes(Integer.parseInt(strMeterIncrementTime));
+					java.time.LocalDateTime dtEnd = blnFreeStartCaps ? (dtFreeStart.isAfter(dtIncEnd) ? dtIncEnd : dtFreeStart) : dtMaxEnd;
 					strEndTime = RateBlockPlanner.formatSessionTime(dtEnd);
 					intMeterRemainingTimeMinutes = RateBlockPlanner.roundedMinutesUntil(dtEnd, dtPurchase);
 					Reporter.log("ParkThenPay End Time from purchase: purchase="+RateBlockPlanner.formatSessionTime(dtPurchase)+", free start="+(dtFreeStart == null ? "null" : RateBlockPlanner.formatSessionTime(dtFreeStart))+", max end="+RateBlockPlanner.formatSessionTime(dtMaxEnd)+", expected end="+strEndTime+", remaining minutes="+intMeterRemainingTimeMinutes);
