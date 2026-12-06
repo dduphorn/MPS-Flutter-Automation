@@ -5,15 +5,14 @@
 	    <parameter name="strAppiumPort" value="5555"></parameter>
 	    <parameter name="strDeviceAppiumPort" value="4723"></parameter>
 	    <!--QA Environment-->
-<!-- 	    <parameter name="strMobileAPK" value="SentryMobile-Quality-10.0.500.apk"></parameter> -->
+<!-- 	    <parameter name="strMobileAPK" value="FusionAIMobile-Quality-1.0.2.apk"></parameter> -->
 <!--      	<parameter name="strDeviceId" value="5591-5592"></parameter> -->
      	<!--SG Environment-->
      	<parameter name="strMobileAPK" value="FusionAIMobile-Staging-1.0.2.apk"></parameter>
-<!--      	<parameter name="strMobileAPK" value="SENTRYMOBILE-Staging-10.0.500.apk"></parameter> -->
      	<parameter name="strDeviceId" value="9010-9011"></parameter>
      	<!--Android Device ID-->
 <!--        	<parameter name="strAndroidUdid" value="R5CT71MQ5YT"></parameter> -->
-       	<parameter name="strAndroidUdid" value="R5CT71MQ5YT"></parameter>
+       	<parameter name="strAndroidUdid" value="R5CT71MQ2MM"></parameter>
 	  	<parameter name="strRemotePath" value="http://localhost:4723"></parameter>
 	   	<classes>
 	   	<class name="AutomationCode.Android_TestCases_Flutter">
@@ -72,7 +71,7 @@
 <!--  					<include name="A2053F_FTFP10_PS1_CCP1_PRT_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
 <!--  					<include name="A2054F_FTFP10_PS1_MP1_CCP1_ES1_VPSH_VICAE_VIAC"></include> -->
 <!--  					<include name="A2055F_FTFP10_PS1_MP1_PRT_CCP1_ES1_VPSH_VICAE_VIAC"></include> -->
- <!--  					<include name="A2056F_FTFP10_MP1_PS1_ES1_VPSH_VICAE_VIAC"></include> -->
+<!--   					<include name="A2056F_FTFP10_MP1_PS1_ES1_VPSH_VICAE_VIAC"></include> -->
 <!--  					<include name="A2057F_VM_FTFP10_MP1_PS1_ES1_VPSH_VICAE_VIAC"></include> -->
 <!--  					<include name="A2058F_GPSOFF_PS1_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
 <!--  					<include name="A2059F_GPSOFF_RegisterUser_EnableGPSDialogNo"></include> -->
@@ -184,7 +183,7 @@
 <!--  					<include name="A2203F_RSVN_FTRSVN_PSWL_WFTE_VMTAP_VPS_VPSH"></include> -->
 <!--  					<include name="A2301F_CS_PSWL_VMT_VPSH"></include> -->
 <!--  					<include name="A2302F_CS_PS1_GPV1_ALPTPS_VMT_VPSH"></include> -->
-<!--  					<include name="A2302F_A_CS_TU_PS1_GPV1_ALPTPS_VMT_VPSH"></include> -->
+ 					<include name="A2302F_A_CS_TU_PS1_GPV1_ALPTPS_VMT_VPSH"></include>
 <!--   					<include name="A2303F_CS_PS1_GPV1_WFFACTNVT_ALPTPS_VMT_VPSH"></include> -->
 <!--   					<include name="A2304F_CS_PSWL_MP1_W4_VMT_VPSH"></include> -->
 <!-- 					<include name="A2305F_HDCP_FTFP0_MP1_VMT_ES1_VPSH_VIAC"></include> -->
