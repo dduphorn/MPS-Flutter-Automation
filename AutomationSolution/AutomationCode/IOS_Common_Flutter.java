@@ -11222,9 +11222,23 @@ public class IOS_Common_Flutter
 						// Reporter.log("Free start caps the session: expected End Time "+strEndTime+" (free start "+dtFreeStartCap.format(RateBlockPlanner.DATE_TIME)+"), expected meter time "+intExpectedMeterMinutesFirst+" min (rounded)");
 						// 2026-12-04 (I3076F): the meter ends a capped session at payment time + minutes to free start rounded up (e.g. paid 12:57:58, free 13:09 -> 12 min -> ends 13:09:58),
 						// which lands at about free start, not free start - 1. Expected meter minutes and End Time now use the free start.
-						intExpectedMeterMinutesFirst = RateBlockPlanner.roundedMinutesUntil(dtFreeStartCap, dtNowFreeCap);
-						strEndTime = RateBlockPlanner.formatSessionTime(dtFreeStartCap);
-						Reporter.log("Free start caps the session: expected End Time "+strEndTime+" (= free start "+dtFreeStartCap.format(RateBlockPlanner.DATE_TIME)+"; meter ends at payment + minutes to free start rounded up), expected meter time "+intExpectedMeterMinutesFirst+" min (rounded, until free start)");
+						//2026-12-06 I3084F: if free start is after purchase + increment (but before + FTFP), the meter grants the full increment and drops the FTFP
+						//(meter log: granted 15 remaining 17, NO purchasable_time) -> session ends at purchase + increment, not at free start. Free start before purchase + increment (I3076F) still ends at free start.
+						//intExpectedMeterMinutesFirst = RateBlockPlanner.roundedMinutesUntil(dtFreeStartCap, dtNowFreeCap);
+						//strEndTime = RateBlockPlanner.formatSessionTime(dtFreeStartCap);
+						//Reporter.log("Free start caps the session: expected End Time "+strEndTime+" (= free start "+dtFreeStartCap.format(RateBlockPlanner.DATE_TIME)+"; meter ends at payment + minutes to free start rounded up), expected meter time "+intExpectedMeterMinutesFirst+" min (rounded, until free start)");
+						if(dtFreeStartCap.isAfter(dtPurchase.plusMinutes(Integer.parseInt(strMeterIncrementTime))))
+						{
+							intExpectedMeterMinutesFirst = Integer.parseInt(strMeterIncrementTime);
+							strEndTime = RateBlockPlanner.formatSessionTime(dtPurchase.plusMinutes(Integer.parseInt(strMeterIncrementTime)));
+							Reporter.log("Free start ("+dtFreeStartCap.format(RateBlockPlanner.DATE_TIME)+") is after purchase + increment: meter grants the increment and drops the FTFP; expected End Time "+strEndTime+", expected meter time "+intExpectedMeterMinutesFirst+" min");
+						}
+						else
+						{
+							intExpectedMeterMinutesFirst = RateBlockPlanner.roundedMinutesUntil(dtFreeStartCap, dtNowFreeCap);
+							strEndTime = RateBlockPlanner.formatSessionTime(dtFreeStartCap);
+							Reporter.log("Free start caps the session: expected End Time "+strEndTime+" (= free start "+dtFreeStartCap.format(RateBlockPlanner.DATE_TIME)+"; meter ends at payment + minutes to free start rounded up), expected meter time "+intExpectedMeterMinutesFirst+" min (rounded, until free start)");
+						}
 					}
 					clsMeter.METER_ValidateExpectedMeterTime(objDictionary, null, intExpectedMeterMinutesFirst, "1");
 				}
