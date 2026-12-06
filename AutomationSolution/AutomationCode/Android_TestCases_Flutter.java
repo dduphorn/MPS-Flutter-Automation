@@ -5040,6 +5040,9 @@ public class Android_TestCases_Flutter
   		clsCommonMobile.ClickButton(objDictionary, androidDriver, "User Agreement", "Accept",1);
   		clsCommonMobile.SENTRYMOBILE_LoginOrRegisterWithRememberMeOffEmailIdWithoutCaps(objDictionary, androidDriver, "parker","Remind me later");
   		clsCommonMobile.NavigateToPageUsingMenuButtons(objDictionary,androidDriver, "Sessions");
+		// 2026-12-05 (A2302F_A): the meter reading in strActualRemainingTimeMinutes was taken before the Appium restart/reinstall/login and is ~2 min stale by now;
+		// recompute the expected "Session ends in" minutes from the End Time so the +/-1 check compares against the current countdown.
+		clsCommonMobile.SENTRYMOBILE_StoreRemainingMinutesFromEndTime(objDictionary, strEndTime);
 		clsCommonMobile.SENTRYMOBILE_ValidateParkingSession(objDictionary,androidDriver, strStartTime, strEndTime, "$ 0.00");
   		//Exit Space
   		clsMeter.SENTRYMETER_ShortSessionWaitExitSpot(objDictionary, null, "1","Local");
@@ -5434,6 +5437,9 @@ public class Android_TestCases_Flutter
   		String strMeterSpotName = objDictionary.get("strMeterSpotName");
 		clsCommonMobile.NavigateToPageUsingMenuButtons(objDictionary,androidDriver, "Sessions");
 		//Validate Parking Session
+     	// 2026-12-05 (A2302F_A): the meter reading in strActualRemainingTimeMinutes was taken before the Appium restart/reinstall/login and is ~2 min stale by now;
+     	// recompute the expected "Session ends in" minutes from the End Time so the +/-1 check compares against the current countdown.
+     	clsCommonMobile.SENTRYMOBILE_StoreRemainingMinutesFromEndTime(objDictionary, strEndTime);
      	clsCommonMobile.SENTRYMOBILE_ValidateParkingSession(objDictionary,androidDriver,strParkTime, strEndTime, "$ 0.50");
      	//Exit Space
   		clsMeter.SENTRYMETER_ShortSessionWaitExitSpot(objDictionary, null, "1","Local");
@@ -5544,6 +5550,9 @@ public class Android_TestCases_Flutter
   		String strMeterSpotName = objDictionary.get("strMeterSpotName");
 		clsCommonMobile.NavigateToPageUsingMenuButtons(objDictionary,androidDriver, "Sessions");
 		//Validate Parking Session
+     	// 2026-12-05 (A2302F_A): the meter reading in strActualRemainingTimeMinutes was taken before the Appium restart/reinstall/login and is ~2 min stale by now;
+     	// recompute the expected "Session ends in" minutes from the End Time so the +/-1 check compares against the current countdown.
+     	clsCommonMobile.SENTRYMOBILE_StoreRemainingMinutesFromEndTime(objDictionary, strEndTime);
      	clsCommonMobile.SENTRYMOBILE_ValidateParkingSession(objDictionary,androidDriver,strParkTime, strEndTime, "$ 0.50");
      	//Exit Space
   		clsMeter.SENTRYMETER_ShortSessionWaitExitSpot(objDictionary, null, "1","Local");
@@ -5667,6 +5676,9 @@ public class Android_TestCases_Flutter
   		clsCommonMobile.SENTRYMOBILE_LoginOrRegisterWithRememberMeOffEmailIdWithoutCaps(objDictionary, androidDriver, "parker","Remind me later");
   		clsCommonMobile.NavigateToPageUsingMenuButtons(objDictionary,androidDriver, "Sessions");
 		//Validate Parking Session
+     	// 2026-12-05 (A2302F_A): the meter reading in strActualRemainingTimeMinutes was taken before the Appium restart/reinstall/login and is ~2 min stale by now;
+     	// recompute the expected "Session ends in" minutes from the End Time so the +/-1 check compares against the current countdown.
+     	clsCommonMobile.SENTRYMOBILE_StoreRemainingMinutesFromEndTime(objDictionary, strEndTime);
      	clsCommonMobile.SENTRYMOBILE_ValidateParkingSession(objDictionary,androidDriver,strParkTime, strEndTime, "$ 0.50");
      	//Exit Space
   		clsMeter.SENTRYMETER_ShortSessionWaitExitSpot(objDictionary, null, "1","Local");
@@ -5781,6 +5793,9 @@ public class Android_TestCases_Flutter
   		clsCommonMobile.SENTRYMOBILE_LoginOrRegisterWithRememberMeOffEmailIdWithoutCaps(objDictionary, androidDriver, "parker","Remind me later");
   		clsCommonMobile.NavigateToPageUsingMenuButtons(objDictionary,androidDriver, "Sessions");
 		//Validate Parking Session
+     	// 2026-12-05 (A2302F_A): the meter reading in strActualRemainingTimeMinutes was taken before the Appium restart/reinstall/login and is ~2 min stale by now;
+     	// recompute the expected "Session ends in" minutes from the End Time so the +/-1 check compares against the current countdown.
+     	clsCommonMobile.SENTRYMOBILE_StoreRemainingMinutesFromEndTime(objDictionary, strEndTime);
      	clsCommonMobile.SENTRYMOBILE_ValidateParkingSession(objDictionary,androidDriver,strParkTime, strEndTime, "$ 0.50");
     	//Get Violation Number
 		String strViolationId = clsHttpConnections.HTTPCONNECTIONS_GetViolationNumberUsingParkingSessionId(objDictionary, "Local", "1");

@@ -4142,6 +4142,40 @@ public class CommonANDROID_Flutter
 		catch (Exception e) {}
 	}
 	
+	// 2026-12-05 (A2302F_A): "Session ends in" on the app counts down to the End Time, but strActualRemainingTimeMinutes is the meter reading taken before the
+	// Appium restart/reinstall/login (~1.5-2 min), so it was stale by more than the +/-1 tolerance (app 13 vs expected 15). Recompute it from the End Time right before validating.
+	public int SENTRYMOBILE_StoreRemainingMinutesFromEndTime(Map<String, String> objDictionary, String strEndTime)
+	{
+		String strPreviousRemaining = objDictionary.get("strActualRemainingTimeMinutes");
+		try
+		{
+			java.time.LocalDateTime dtNow = java.time.LocalDateTime.now();
+			String strEndWithYear = strEndTime.trim() + ", " + dtNow.getYear();
+			java.time.LocalDateTime dtEnd = null;
+			// "MMM d" also accepts zero-padded days ("Dec 05"), so this covers both End Time formats used by the tests
+			for (java.util.Locale locale : new java.util.Locale[] {java.util.Locale.getDefault(), java.util.Locale.US})
+			{
+				try {dtEnd = java.time.LocalDateTime.parse(strEndWithYear, java.time.format.DateTimeFormatter.ofPattern("MMM d, hh:mm a, yyyy", locale)); break;}
+				catch (Exception e) {}
+			}
+			if (dtEnd == null) {throw new IllegalArgumentException("Unparseable End Time (" + strEndTime + ")");}
+			// New Year rollover: End Time has no year, so keep it within ~6 months of now
+			if (dtEnd.isAfter(dtNow.plusDays(180))) {dtEnd = dtEnd.minusYears(1);}
+			else if (dtEnd.isBefore(dtNow.minusDays(180))) {dtEnd = dtEnd.plusYears(1);}
+			// App rounds the remaining time up to the next minute (e.g. 12 min 10 s -> "13 mins")
+			long lngSeconds = java.time.Duration.between(dtNow, dtEnd).getSeconds();
+			int intRemainingMinutes = (int) Math.max(0L, (lngSeconds + 59) / 60);
+			objDictionary.put("strActualRemainingTimeMinutes", Integer.toString(intRemainingMinutes));
+			Reporter.log("Expected remaining minutes recomputed from End Time (" + strEndTime + ") at " + dtNow.toLocalTime().withNano(0) + ": " + intRemainingMinutes + " (meter reading was " + strPreviousRemaining + ")");
+			return intRemainingMinutes;
+		}
+		catch (Exception e)
+		{
+			Reporter.log("<font color='orange'>Unable to recompute remaining minutes from End Time (" + strEndTime + "); keeping meter reading (" + strPreviousRemaining + "): " + e + "</font>");
+			return strPreviousRemaining == null ? -1 : Integer.parseInt(strPreviousRemaining);
+		}
+	}
+	
 	public void SENTRYMOBILE_ValidateParkingSession(Map<String, String> objDictionary,AppiumDriver androidDriver, String strStartTime, String strEndTime,String strTotalPayment) 
 	{
 	    CommonANDROID_Flutter clsCommonMobile = new CommonANDROID_Flutter();
