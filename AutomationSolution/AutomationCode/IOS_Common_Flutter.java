@@ -1416,10 +1416,13 @@ public class IOS_Common_Flutter
 				long minutesElapsed = Math.max(0, ChronoUnit.MINUTES.between(sessionStart, nowFloored));
 				intUsedTime = (int) Math.max(0, minutesElapsed);  // no negative values
 				clsCommonMobile.ClickButton(objDictionary, iosDriver, "Parking Sessions", "Extend", 1);
-				int intRemainingMaximumDuration = Integer.parseInt(strMaximumDuration) - intPurchasedTime;
+				//2026-12-05 I3029F: meter caps on minutes purchased, not remaining; whole-minute used-time subtraction undercounted the last payment (14 vs 15)
+				//int intRemainingMaximumDuration = Integer.parseInt(strMaximumDuration) - intPurchasedTime;
+				int intRemainingMaximumDuration = Integer.parseInt(strMaximumDuration) - (intAddCounter * Integer.parseInt(strMeterIncrementTime));//intAddCounter = payments already bought (5 -> 240-225=15)
 				if (intRemainingMaximumDuration < Integer.parseInt(strMeterIncrementTime))
 				{
-					intMeterIncrementTime = intRemainingMaximumDuration - intUsedTime;
+					//intMeterIncrementTime = intRemainingMaximumDuration - intUsedTime;
+					intMeterIncrementTime = intRemainingMaximumDuration;//2026-12-05 I3029F: last payment = minutes left under the max (no used-time subtraction)
 				}
 				intPurchasedTime = intPurchasedTime + intMeterIncrementTime;//Might have to subtract used time
 			}
