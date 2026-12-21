@@ -4,12 +4,15 @@
 		<parameter name="strStopAndStartAppiumServer" value="True"></parameter>
 	    <parameter name="strAppiumPort" value="6666"></parameter>
 	    <parameter name="strDeviceAppiumPort" value="4723"></parameter>
- 		<parameter name="strDeviceId" value="9096-9097"></parameter>
+ 		<!--QA Environment-->
+ 		<parameter name="strDeviceId" value="9401-9402"></parameter>
+	    <!--SG Environment-->
+<!--  		<parameter name="strDeviceId" value="9096-9097"></parameter> -->
 		<parameter name="strIOSVersion" value="1.0.1"></parameter>
 		<parameter name="strIOSDeviceName" value="iPhone 12"></parameter>
 	    <parameter name="strHeadless" value="False"></parameter>
-<!-- 		<parameter name="strIOSUdid" value="00008130-000C78A938C1401C"></parameter> -->
-		<parameter name="strIOSUdid" value="00008101-000A0CD81160001E"></parameter>
+		<parameter name="strIOSUdid" value="00008130-000C78A938C1401C"></parameter>
+<!-- 		<parameter name="strIOSUdid" value="00008101-000A0CD81160001E"></parameter> -->
 	    <parameter name="strRemotePath" value="http://localhost:6666"></parameter>
 	    <parameter name="strChromeDriverPIDs" value="4"></parameter>
 	     <classes>
@@ -117,22 +120,22 @@
 <!-- 					<include name="I3097F_FTFP0_TUON_UON_PS1_GPV1_RV_wom_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
 <!-- 					<include name="I3098F_AMMOEE_FTFP0_TUON_UON_PS1_GPV1_RV_RES_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
 <!-- 					<include name="I3099F_FTFP0_TUON_UON_PS1_GPV1_RV_RES_wm_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3100F_FTFP0_TUON_UON_PS1_GPV1_RV_RES_wom_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3101F_FTFP0_TUON_UON_PS1_GPV1_RV_RES_IP_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3102F_FTFP0_TUON_UON_PS1_GPV1_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3103F_FTFP10_TUON_UON_PS1_GPV1_AV_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3104F_FTFP10_TUON_UON_PS1_GPV1_AV_wm_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3105F_FTFP10_TUON_UON_PS1_GPV1_AV_wom_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3106F_FTFP10_TUON_UON_PS1_GPV1_RV_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3107F_FTFP10_TUON_UON_PS1_GPV1_RV_wm_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3108F_FTFP10_TUON_UON_PS1_GPV1_RV_wom_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3109F_FTFP10_TUON_UON_PS1_GPV1_RV_RES_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3110F_FTFP10_TUON_UON_PS1_GPV1_RV_RES_wm_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3111F_FTFP10_TUON_UON_PS1_GPV1_RV_RES_wom_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3112F_FTFP10_TUON_UON_PS1_GPV1_RV_RES_IP_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3113F_FTFP0_TUON_UON_GPV1_MP1_LMV1_MP1_VMPSIV_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3114F_FTFP0_TUON_UOff_PS1_GPV1_MP1_VMPSIV_VML_EBS_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3115F_FTFP0_TUON_UOff_PS1_GPV1_UTE_MP1_VMPSIV_VML_EBS_VPSH_VICAE_VIAC"></include> -->
+					<include name="I3100F_FTFP0_TUON_UON_PS1_GPV1_RV_RES_wom_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3101F_FTFP0_TUON_UON_PS1_GPV1_RV_RES_IP_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3102F_FTFP0_TUON_UON_PS1_GPV1_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3103F_FTFP10_TUON_UON_PS1_GPV1_AV_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3104F_FTFP10_TUON_UON_PS1_GPV1_AV_wm_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3105F_FTFP10_TUON_UON_PS1_GPV1_AV_wom_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3106F_FTFP10_TUON_UON_PS1_GPV1_RV_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3107F_FTFP10_TUON_UON_PS1_GPV1_RV_wm_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3108F_FTFP10_TUON_UON_PS1_GPV1_RV_wom_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3109F_FTFP10_TUON_UON_PS1_GPV1_RV_RES_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3110F_FTFP10_TUON_UON_PS1_GPV1_RV_RES_wm_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3111F_FTFP10_TUON_UON_PS1_GPV1_RV_RES_wom_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3112F_FTFP10_TUON_UON_PS1_GPV1_RV_RES_IP_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3113F_FTFP0_TUON_UON_GPV1_MP1_LMV1_MP1_VMPSIV_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3114F_FTFP0_TUON_UOff_PS1_GPV1_MP1_VMPSIV_VML_EBS_VPSH_VICAE_VIAC"></include>
+					<include name="I3115F_FTFP0_TUON_UOff_PS1_GPV1_UTE_MP1_VMPSIV_VML_EBS_VPSH_VICAE_VIAC"></include>
 <!-- 					<include name="I3116F_ForgotPassword_EnterTheUserEmailIdToResetPassword"></include> -->
 <!-- 					<include name="I3117F_ForgotPassword_AllFieldsWithAreMandatory"></include> -->
 <!-- 					<include name="I3118F_ForgotPassword_InvalidEmail"></include> -->
@@ -144,48 +147,48 @@
 <!-- 					<include name="I3124F_ForgotPasswordRememberMeOn"></include> -->
 <!-- 					<include name="I3125F_ForgotPasswordRememberMeOff"></include> -->
 <!-- 					<include name="I3126F_LoginAttemptsExceededYourAccountHasBeenLocked"></include> -->
-<!-- 					<include name="I3127F_FTFP0_TUOFF_UON_PS1_GPV1_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3128F_FTFP0_TUOFF_UON_PS1_GPV1_AV_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3129F_FTFP0_TUOFF_UON_PS1_GPV1_AV_wm_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3130F_FTFP0_TUOFF_UON_PS1_GPV1_AV_wm_LP_CSMLP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3131F_FTFP0_TUOFF_UON_PS1_GPV1_AV_wom_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3132F_FTFP0_TUOFF_UON_PS1_GPV1_RV_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3133F_FTFP0_TUOFF_UON_PS1_GPV1_RV_wm_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3134F_FTFP0_TUOFF_UON_PS1_GPV1_RV_wom_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3135F_FTFP0_TUOFF_UON_PS1_GPV1_RV_RES_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3136F_FTFP0_TUOFF_UON_PS1_GPV1_RV_RES_wm_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3137F_FTFP0_TUOFF_UON_PS1_GPV1_RV_RES_wom_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3138F_FTFP0_TUOFF_UON_PS1_GPV1_RV_RES_IP_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3139F_FTFP10_TUOFF_UON_PS1_GPV1_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3140F_FTFP10_TUOFF_UON_PS1_GPV1_AV_wm_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3141F_FTFP10_TUOFF_UON_PS1_GPV1_AV_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3142F_FTFP10_TUOFF_UON_PS1_GPV1_AV_wom_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3143F_FTFP10_TUOFF_UON_PS1_GPV1_RV_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3144F_FTFP10_TUOFF_UON_PS1_GPV1_RV_wm_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3145F_FTFP10_TUOFF_UON_PS1_GPV1_RV_wom_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3146F_FTFP10_TUOFF_UON_PS1_GPV1_RV_RES_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3147F_FTFP10_TUOFF_UON_PS1_GPV1_RV_RES_wm_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3148F_FTFP10_TUOFF_UON_PS1_GPV1_RV_RES_wom_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3149F_FTFP10_TUOFF_UON_PS1_GPV1_RV_RES_IP_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3150F_FTFP0_TUOFF_UON_GPV1_MP1_LMV1_MP1_VMPSIV_ES1_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3151F_FTEP0_TUOFF_UOFF_PS1_GPV1_MP1_VMPSIV_VML_EBS_VPSH_VICAE_VIAC"></include> -->
-<!-- 					<include name="I3152F_ValidateInvalidCreditCardDate"></include> -->
+					<include name="I3127F_FTFP0_TUOFF_UON_PS1_GPV1_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3128F_FTFP0_TUOFF_UON_PS1_GPV1_AV_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3129F_FTFP0_TUOFF_UON_PS1_GPV1_AV_wm_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3130F_FTFP0_TUOFF_UON_PS1_GPV1_AV_wm_LP_CSMLP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3131F_FTFP0_TUOFF_UON_PS1_GPV1_AV_wom_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3132F_FTFP0_TUOFF_UON_PS1_GPV1_RV_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3133F_FTFP0_TUOFF_UON_PS1_GPV1_RV_wm_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3134F_FTFP0_TUOFF_UON_PS1_GPV1_RV_wom_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3135F_FTFP0_TUOFF_UON_PS1_GPV1_RV_RES_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3136F_FTFP0_TUOFF_UON_PS1_GPV1_RV_RES_wm_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3137F_FTFP0_TUOFF_UON_PS1_GPV1_RV_RES_wom_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3138F_FTFP0_TUOFF_UON_PS1_GPV1_RV_RES_IP_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3139F_FTFP10_TUOFF_UON_PS1_GPV1_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3140F_FTFP10_TUOFF_UON_PS1_GPV1_AV_wm_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3141F_FTFP10_TUOFF_UON_PS1_GPV1_AV_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3142F_FTFP10_TUOFF_UON_PS1_GPV1_AV_wom_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3143F_FTFP10_TUOFF_UON_PS1_GPV1_RV_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3144F_FTFP10_TUOFF_UON_PS1_GPV1_RV_wm_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3145F_FTFP10_TUOFF_UON_PS1_GPV1_RV_wom_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3146F_FTFP10_TUOFF_UON_PS1_GPV1_RV_RES_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3147F_FTFP10_TUOFF_UON_PS1_GPV1_RV_RES_wm_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3148F_FTFP10_TUOFF_UON_PS1_GPV1_RV_RES_wom_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3149F_FTFP10_TUOFF_UON_PS1_GPV1_RV_RES_IP_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3150F_FTFP0_TUOFF_UON_GPV1_MP1_LMV1_MP1_VMPSIV_ES1_VPSH_VICAE_VIAC"></include>
+					<include name="I3151F_FTEP0_TUOFF_UOFF_PS1_GPV1_MP1_VMPSIV_VML_EBS_VPSH_VICAE_VIAC"></include>
+					<include name="I3152F_ValidateInvalidCreditCardDate"></include>
 <!-- 					<include name="I3157F_PBP_FTFP0_PS1_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
 <!-- 					<include name="I3159F_SENTRYMOBILE_PS1_EC1_NSAC_NSTU"></include> -->
 <!-- 					<include name="I3160F_SENTRYMOBILE_PS1_EC1_NSAU_NSTC"></include> -->
 <!-- 					<include name="I3161F_SENTRYMOBILE_PS1_RELP_ALPMPP_VLAD_ES1"></include> -->
-<!-- 					<include name="I3199F_RSVN_MPRSISR"></include> -->
-<!-- 					<include name="I3200F_RSVN_PSWVLP_VMT_ES1_VPSH"></include> -->
-<!-- 					<include name="I3201F_RSVN_PSWILP_MPRSISR_ES1_VPSH"></include> -->
-<!-- 					<include name="I3202F_RSVN_FTRSVN_PSWL_MPRSIIFPGIRP"></include> -->
-<!-- 					<include name="I3203F_RSVN_FTRSVN_PSWL_WFTE_VMTAP_VPS_VPSH"></include> -->
+					<include name="I3199F_RSVN_MPRSISR"></include>
+					<include name="I3200F_RSVN_PSWVLP_VMT_ES1_VPSH"></include>
+					<include name="I3201F_RSVN_PSWILP_MPRSISR_ES1_VPSH"></include>
+					<include name="I3202F_RSVN_FTRSVN_PSWL_MPRSIIFPGIRP"></include>
+					<include name="I3203F_RSVN_FTRSVN_PSWL_WFTE_VMTAP_VPS_VPSH"></include>
 <!-- 					<include name="I3301F_CS_PSWL_VMT_VPSH"></include> -->
 <!-- 					<include name="I3302F_CS_PS1_GPV1_ALPTPS_VMT_VPSH"></include> -->
 <!-- 					<include name="I3302F_A_CS_TU_PS1_GPV1_ALPTPS_VMT_VPSH"></include> -->
 <!-- 					<include name="I3303F_CS_PS1_GPV1_WFFACTNVT_ALPTPS_VMT_VPSH"></include> -->
 <!-- 					<include name="I3304F_CS_PSWL_MP1_W4_VMT_VPSH"></include> -->
 <!-- 					<include name="I3305F_HDCP_FTFP0_MP1_VMT_ES1_VPSH_VIAC"></include> -->
-<!-- 					<include name="I3306F_CS_PSWL_MP1_PMT_LMV_AV_VPSH"></include> -->
+					<include name="I3306F_CS_PSWL_MP1_PMT_LMV_AV_VPSH"></include>
 <!-- 					<include name="I3307F_CS_FADCT_PSWL_WGE_EAV"></include> -->
 <!-- 					<include name="I3308F_CS_FADCT_PSWL_WGE_EAV_mobilePaymentBlocked"></include> -->
 <!-- 					<include name="I4004F_PaymentTest_CreditOrDebitCard"></include> -->
@@ -207,9 +210,9 @@
 <!-- 					<include name="I5217F_HttpProxyBlackhole_ApiTimeout"></include> -->
 <!-- 					<include name="I5218F_PrivateDnsInvalid_ApiFailure"></include> -->
 <!-- 					<include name="I5219F_HttpProxy_ParkThenRestoreRetry"></include> -->
-<!-- 					<include name="I4008F_PaymentTest_CreditOrDebitCard_Refund"></include> -->
-<!-- 					<include name="I5001F_ValidateUserAgreement"></include> -->
-<!-- 					<include name="I3035F_A_FTFP0_PS1_CCP1_RM_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
+					<include name="I4008F_PaymentTest_CreditOrDebitCard_Refund"></include>
+					<include name="I5001F_ValidateUserAgreement"></include>
+					<include name="I3035F_A_FTFP0_PS1_CCP1_RM_MP1_ES1_VPSH_VICAE_VIAC"></include>
 				</methods>
 	   		</class>
 	    </classes>

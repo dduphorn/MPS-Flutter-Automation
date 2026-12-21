@@ -4949,19 +4949,25 @@ public class IOS_Common_Flutter
      	clsCommonMobile.PopulateScrollableListbox(objDictionary,iosDriver, "Review and Pay", "Select Payment Option", "FusionAI Mobile Account");
      	//Set Start and End Times
     	String strParkedAtTime_MMMddhhmma = objDictionary.remove("strParkedAtTime_MMMddhhmma");
+    	SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, hh:mm a");//Grok Bot 2026-12-11
+    	String strPurchaseTime = sdf.format(Date.from(Instant.now().truncatedTo(ChronoUnit.MINUTES)));//Grok Bot 2026-12-11: purchase minute, used for End Time
     	String strStartTime = "";
-    	if(strParkedAtTime_MMMddhhmma == null)
-     	{
-	     	//Set Start and End Times
-	     	SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, hh:mm a");
-	  		strStartTime = sdf.format(Date.from(Instant.now().truncatedTo(ChronoUnit.MINUTES)));
-     	}
-     	else
-     	{strStartTime = strParkedAtTime_MMMddhhmma;}
+//    	if(strParkedAtTime_MMMddhhmma == null)
+//     	{
+//	     	//Set Start and End Times
+//	     	SimpleDateFormat sdf = new SimpleDateFormat("MMM dd, hh:mm a");
+//	  		strStartTime = sdf.format(Date.from(Instant.now().truncatedTo(ChronoUnit.MINUTES)));
+//     	}
+//     	else
+//     	{strStartTime = strParkedAtTime_MMMddhhmma;}
+    	if(strParkedAtTime_MMMddhhmma != null) {strStartTime = strParkedAtTime_MMMddhhmma;}//Grok Bot 2026-12-11: original key kept first
+    	else if(objDictionary.get("strParkedTime") != null) {strStartTime = objDictionary.get("strParkedTime");}//Grok Bot 2026-12-11: meter park time from METER_ParkSpot (app Parked Time)
+    	else {strStartTime = strPurchaseTime;}//Grok Bot 2026-12-11: original fallback (current minute)
      	String strMinutesBeforeFreeStart = objDictionary.get("strMinutesBeforeFreeStart");
 		int intMeterRemainingTimeMinutes = clsMeter.METER_CalculateRemainingMinutesBeforeFree(objDictionary, null, strMinutesBeforeFreeStart);
 		int intMeterRemainingTimeMinutesForEndTime = intMeterRemainingTimeMinutes +1;//Not sure why End Time needs this
-		String strEndTime = clsCommonMobile.AddTimeToExistingTime(strStartTime, String.valueOf(intMeterRemainingTimeMinutesForEndTime),"MMM dd, hh:mm a");
+//		String strEndTime = clsCommonMobile.AddTimeToExistingTime(strStartTime, String.valueOf(intMeterRemainingTimeMinutesForEndTime),"MMM dd, hh:mm a");
+		String strEndTime = clsCommonMobile.AddTimeToExistingTime(strPurchaseTime, String.valueOf(intMeterRemainingTimeMinutesForEndTime),"MMM dd, hh:mm a");//Grok Bot 2026-12-11: End Time based on payment time, as before
   		clsCommonMobile.ClickButton(objDictionary, iosDriver, "Review and Pay", "Proceed", 1);
      	//Wait For Parking Session Details
     	clsCommonMobile.GlobalWait(objDictionary, iosDriver, "Parking Sessions", "{TextExists} Parking Sessions~Parking Session Details", 80);
