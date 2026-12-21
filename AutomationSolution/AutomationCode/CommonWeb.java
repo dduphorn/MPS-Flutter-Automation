@@ -11169,6 +11169,38 @@ public class CommonWeb {
 			clsCommonWeb.ClickButton(objDictionary, driver, "Permit Groups", "ADD", 1, "Local");
 			clsCommonWeb.ClickLink(objDictionary, driver, "Permit Group", "Permit Groups", 1);
 		}
+		//Added Code To Update URL Based on QCODE or Permit Now Test
+		String strPermitGroupURL = objDictionary.get("strPermitGroupURL");
+		if(strPermitGroupURL != null)
+		{
+			switch (strPermitGroupURL)
+			{
+				case "QCODE":
+					clsCommonWeb.ClickTableLinkByColumnValue(objDictionary, driver, "Permit Groups", "Permit Groups", 1, 1, "Student", "Edit");
+					clsCommonWeb.PopulateAction(objDictionary, driver, "Edit Permit Group", "Populate SMS enabled","{CB} SMS enabled", "Checked");
+					clsCommonWeb.PopulateAction(objDictionary, driver, "Edit Permit Group", "Populate SMS Confirmation Request Text","{T} SMS Confirmation Request Text", "\"Reply with {CODE} to opt-in to SMS parking.\\nLearn more: https://");
+					clsCommonWeb.PopulateAction(objDictionary, driver, "Edit Permit Group", "Populate SMS Confirmation Response Text","{T} SMS Confirmation Response Text", "\"Hello! This is Lot Automation Parking, you are now opted-in. For help, reply HELP, to opt-out, reply STOP. Follow the link to pay for parking: https://lotautomation.staging.sentry-link.com/qrcode/61147c1014d84a");
+					clsCommonWeb.ClickButton(objDictionary, driver, "Edit Permit Group", "submit", 1, "Local");
+					try {Thread.sleep(2000);} catch (Exception e) {}
+					clsCommonWeb.ClickTableLinkByColumnValue(objDictionary, driver, "Permit Groups", "Permit Groups", 1, 1, "Student", "Edit");
+					clsCommonWeb.PopulateAction(objDictionary, driver, "Edit Permit Group", "Populate SMS enabled","{CB} SMS enabled", "UnChecked");
+					clsCommonWeb.ClickButton(objDictionary, driver, "Edit Permit Group", "submit", 1, "Local");
+					break;
+				case "Permit Now":
+					clsCommonWeb.ClickTableLinkByColumnValue(objDictionary, driver, "Permit Groups", "Permit Groups", 1, 1, "Student", "Edit");
+					clsCommonWeb.PopulateAction(objDictionary, driver, "Edit Permit Group", "Populate SMS enabled","{CB} SMS enabled", "Checked");
+					clsCommonWeb.PopulateAction(objDictionary, driver, "Edit Permit Group", "Populate SMS Confirmation Request Text","{T} SMS Confirmation Request Text", "Reply with {CODE} to opt-in to SMS parking.\n"
+							+ "Learn more: https://mpspark.com/eula\n"
+							+ "Privacy policy: https://mpspark.com/privacy\n"
+							+ "Msg&Data Rates May Apply. Reply HELP for help, STOP to cancel.");
+					clsCommonWeb.PopulateAction(objDictionary, driver, "Edit Permit Group", "Populate SMS Confirmation Response Text","{T} SMS Confirmation Response Text", "SMS Confirmation Response Text\n"
+							+ "\"Hello! This is Lot Automation Parking, you are now opted-in. For help, reply HELP, to opt-out, reply STOP. Follow the link to pay for parking: https://pndevtest.pn-fusionai.mpspark.com/premium/sms/9c183c626572c6\n"
+							+ "Note: This time purchased is only a valid permit for your current Zone. To purchase a permit for a different Zone, please text +1 (612) 482-5433 with the correct Zone Code.\n"
+							+ "For help, reply HELP, to opt-out, reply STOP.");
+					clsCommonWeb.ClickButton(objDictionary, driver, "Edit Permit Group", "submit", 1, "Local");
+					break;
+			}
+		}
 		clsCommonWeb.ClickLink(objDictionary, driver, "Permit Groups", strPermitGroup, 1);
 		clsCommonWeb.ClickButton(objDictionary, driver, "Permit Group", "View Existing Parking Permits", 1, "Local");
 		String strMunicipality = objDictionary.get("strMunicipality");
@@ -11326,6 +11358,71 @@ public class CommonWeb {
 		}
 		driver.quit();
 	}
+	
+	public void SENTRYLINK_AddOrUpdatePermitGroupURL(Map<String, String> objDictionary) 
+	{
+		CommonWeb clsCommonWeb = new CommonWeb();
+		String strBrowser = objDictionary.get("strBrowser");
+		String strRemotePath = objDictionary.get("strRemotePath");
+		String strLicensePlateNumber = objDictionary.get("strLicensePlateNumber");
+		String strLicensePlateState = objDictionary.get("strLicensePlateState");if(strLicensePlateState == null) {strLicensePlateState = "Minnesota";}
+		threadDriver = clsCommonWeb.SetDriverBrowser(strBrowser, strRemotePath, objDictionary);
+		WebDriver driver = getDriver();
+		clsCommonWeb.SENTRYLINK_OpenLoginPage(objDictionary, driver);
+		clsCommonWeb.SENTRYLINK_AdminLoginIn(objDictionary, driver);
+		String strCurrentPageName = clsCommonWeb.GetCurrentPageName(objDictionary, driver);
+		// Navigate to Permit
+		clsCommonWeb.SENTRYLINK_NavigateToPage2(objDictionary, driver, strCurrentPageName, "Permit Groups", "Local");
+		String strPermitGroup = objDictionary.get("strPermitGroup");
+		String strConditional = clsCommonWeb.ConditionalStepLink(objDictionary, driver, "Permit Groups", strPermitGroup,1, "Exists", "");
+		if (strConditional.equals("False")) 
+		{
+			clsCommonWeb.ClickButton(objDictionary, driver, "Permit Groups", "New Permit Group", 1, "Local");
+			String strMeterGroup = objDictionary.get("strMeterGroup");
+			clsCommonWeb.PopulateAction(objDictionary, driver, "New Permit Group", "Populate New Permit Group","{T} Name|{T} Daily pool limit", strPermitGroup + "|500");
+			clsCommonWeb.ClickButton(objDictionary, driver, "New Permit Group", "submit", 1, "Local");
+			try {Thread.sleep(4000);} catch (Exception e) {}
+			clsCommonWeb.PopulateAction(objDictionary, driver, "Permit Groups", "Populate Parking Lot","{L} Parking Lot", strMeterGroup);
+			clsCommonWeb.ClickButton(objDictionary, driver, "Permit Groups", "ADD", 1, "Local");
+			clsCommonWeb.ClickLink(objDictionary, driver, "Permit Group", "Permit Groups", 1);
+		}
+		//Added Code To Update URL Based on QCODE or Permit Now Test
+		String strPermitGroupURL = objDictionary.get("strPermitGroupURL");
+		if(strPermitGroupURL != null)
+		{
+			switch (strPermitGroupURL)
+			{
+				case "QCODE":
+					clsCommonWeb.ClickTableLinkByColumnValue(objDictionary, driver, "Permit Groups", "Permit Groups", 1, 1, "Student", "Edit");
+					clsCommonWeb.PopulateAction(objDictionary, driver, "Edit Permit Group", "Populate SMS enabled","{CB} SMS enabled", "Checked");
+					clsCommonWeb.PopulateAction(objDictionary, driver, "Edit Permit Group", "Populate SMS Confirmation Request Text","{T} SMS Confirmation Request Text", "\"Reply with {CODE} to opt-in to SMS parking.\\nLearn more: https://");
+					clsCommonWeb.PopulateAction(objDictionary, driver, "Edit Permit Group", "Populate SMS Confirmation Response Text","{T} SMS Confirmation Response Text", "\"Hello! This is Lot Automation Parking, you are now opted-in. For help, reply HELP, to opt-out, reply STOP. Follow the link to pay for parking: https://lotautomation.staging.sentry-link.com/qrcode/61147c1014d84a");
+					clsCommonWeb.ClickButton(objDictionary, driver, "Edit Permit Group", "submit", 1, "Local");
+					try {Thread.sleep(2000);} catch (Exception e) {}
+					clsCommonWeb.ClickTableLinkByColumnValue(objDictionary, driver, "Permit Groups", "Permit Groups", 1, 1, "Student", "Edit");
+					clsCommonWeb.PopulateAction(objDictionary, driver, "Edit Permit Group", "Populate SMS enabled","{CB} SMS enabled", "UnChecked");
+					clsCommonWeb.ClickButton(objDictionary, driver, "Edit Permit Group", "submit", 1, "Local");
+					break;
+				case "Permit Now":
+					clsCommonWeb.ClickTableLinkByColumnValue(objDictionary, driver, "Permit Groups", "Permit Groups", 1, 1, "Student", "Edit");
+					clsCommonWeb.PopulateAction(objDictionary, driver, "Edit Permit Group", "Populate SMS enabled","{CB} SMS enabled", "Checked");
+					clsCommonWeb.PopulateAction(objDictionary, driver, "Edit Permit Group", "Populate SMS Confirmation Request Text","{T} SMS Confirmation Request Text", "Reply with {CODE} to opt-in to SMS parking.\n"
+							+ "Learn more: https://mpspark.com/eula\n"
+							+ "Privacy policy: https://mpspark.com/privacy\n"
+							+ "Msg&Data Rates May Apply. Reply HELP for help, STOP to cancel.");
+					clsCommonWeb.PopulateAction(objDictionary, driver, "Edit Permit Group", "Populate SMS Confirmation Response Text","{T} SMS Confirmation Response Text", "SMS Confirmation Response Text\n"
+							+ "\"Hello! This is Lot Automation Parking, you are now opted-in. For help, reply HELP, to opt-out, reply STOP. Follow the link to pay for parking: https://pndevtest.pn-fusionai.mpspark.com/premium/sms/9c183c626572c6\n"
+							+ "Note: This time purchased is only a valid permit for your current Zone. To purchase a permit for a different Zone, please text +1 (612) 482-5433 with the correct Zone Code.\n"
+							+ "For help, reply HELP, to opt-out, reply STOP.");
+					clsCommonWeb.ClickButton(objDictionary, driver, "Edit Permit Group", "submit", 1, "Local");
+					break;
+					
+					
+			}
+		}
+		driver.quit();
+	}
+	
 	public void SENTRYLINK_AddOrUpdatePermitRates(Map<String, String> objDictionary) 
 	{
 		CommonWeb clsCommonWeb = new CommonWeb();
@@ -12150,13 +12247,15 @@ public class CommonWeb {
 	    					strAvailableOptions = strAvailableOptions + "|" + strOptionText;
 	    					if (strOptionText.equalsIgnoreCase(strWantedValue))
 	    					{
-	    						objSelect.selectByIndex(intIndex); // fires change so Angular updates role_to_add
+	    						// 2026-12-08: by text first (AL1002_A stale list); fall back to the index from this same fresh read (original behavior) for options selectByVisibleText rejects (hidden/duplicate text)
+	    						try {objSelect.selectByVisibleText(strOptionText);}
+	    						catch (org.openqa.selenium.NoSuchElementException eByText) {objSelect.selectByIndex(intIndex);}
 	    						strListboxItemExisted = "True";
 	    						break;
 	    					}
 	    				}
 	    			}
-	    			catch (StaleElementReferenceException e) {try {Thread.sleep(500);}catch (Exception e2) {}}
+	    			catch (StaleElementReferenceException | org.openqa.selenium.NoSuchElementException e) {try {Thread.sleep(500);}catch (Exception e2) {}}
 	    		}
 	    		if (strListboxItemExisted.equals("False"))
 	    		{UpdateErrorMessageWithPivotalData(objDictionary, driver, "The Value (" + strObjectValue + ") did not exist in the Listbox (" + strObjectName + ") after (" + intListboxWaitSeconds + ")s - Available options (" + strAvailableOptions + ")-" + strMethondName, "Local");}
@@ -12526,6 +12625,15 @@ public class CommonWeb {
 						try{return driver.findElement(By.xpath("//input[contains(@value,'submit')]"));}catch(Exception e){return null;}
 					case "Submit My Dispute":
 						try{return driver.findElement(By.xpath("//button[contains(text(),'SUBMIT MY DISPUTE')]"));}
+						catch(Exception e){return null;}
+					default:
+						UpdateErrorMessageWithPivotalData(objDictionary,null,"The Button (" + strButtonName + ") had not been added to GetButtonObj for the page (" + strPageName + ")-"+strMethodName,"Local");
+				}
+			case "Edit Permit Group":
+				switch (strButtonName)
+				{
+					case "submit":
+						try{return driver.findElement(By.xpath("//input[contains(@value,'submit')]"));}
 						catch(Exception e){return null;}
 					default:
 						UpdateErrorMessageWithPivotalData(objDictionary,null,"The Button (" + strButtonName + ") had not been added to GetButtonObj for the page (" + strPageName + ")-"+strMethodName,"Local");
@@ -13483,6 +13591,14 @@ public class CommonWeb {
 					default:
 						UpdateErrorMessageWithPivotalData(objDictionary,null,"The Checkbox (" + strCheckboxName + ") for the page (" + strPageName + ") had not been added-"+strMethodName,"Local");
 				}
+			case "Edit Permit Group":
+				switch (strCheckboxName)
+				{
+					case "SMS enabled":
+						try{return driver.findElement(By.id("permit_group_sms_enabled"));}catch(Exception e){return null;}
+					default:
+						UpdateErrorMessageWithPivotalData(objDictionary,null,"The Checkbox (" + strCheckboxName + ") for the page (" + strPageName + ") had not been added-"+strMethodName,"Local");
+				}
 			case "Editing Municipality":
 				switch (strCheckboxName)
 				{
@@ -13499,6 +13615,7 @@ public class CommonWeb {
 					default:
 						UpdateErrorMessageWithPivotalData(objDictionary,null,"The Checkbox (" + strCheckboxName + ") for the page (" + strPageName + ") had not been added-"+strMethodName,"Local");
 				}
+				
 			case "Important Worker History":
 				switch (strCheckboxName)
 				{
@@ -13614,8 +13731,10 @@ public class CommonWeb {
 				switch (strCheckboxName)
 				{
 					case "Agree to Terms":
-						strCheckPopulateType = "JQueryCheckboxField";
-						try {return driver.findElement(By.xpath("//input[@ng_model='agreed_to_terms']"));}
+					    try {return driver.findElement(By.xpath("//input[@ng_model='agreed_to_terms']"));} 
+					    catch (Exception e) {return null;}
+					case "Permit Required":
+						try {return driver.findElement(By.xpath("//input[@ng-model='rate_block.permit_required']"));}
 						catch(Exception e) {return null;}
 					default:
 						UpdateErrorMessageWithPivotalData(objDictionary,null,"The Checkbox (" + strCheckboxName + ") for the page (" + strPageName + ") had not been added-"+strMethodName,"Local");
@@ -15359,6 +15478,8 @@ public class CommonWeb {
 				return strHref;
 			case "Dispute Violations":
 				return "dispute_violations";
+			case "Edit Permit Group":
+				return strHref;
 			case "Edit Spot":
 				return strHref.replace("maintenance?toggle=true", "").replace("maintenance?toggle=false", "");
 			case "EditUser":
@@ -15421,16 +15542,6 @@ public class CommonWeb {
 		 			default:
 		 				UpdateErrorMessageWithPivotalData(objDictionary,null,"The URL has not been added for the ("+strPageName+") with Environment ("+strEnvironment+")-"+strMethodName,"Local");
 				 }
-			case "Payment Website":
-				switch (strEnvironment)
-		 		{
-		 			case "QA":
-		 				return "https://"+strMunicipalitySubdomain+".quality.sentry-link.com/parker/payment_website";
-		 			case "SG":
-		 				return "https://"+strMunicipalitySubdomain+".staging.sentry-link.com/parker/payment_website";
-		 			default:
-		 				UpdateErrorMessageWithPivotalData(objDictionary,null,"The URL has not been added for the ("+strPageName+") with Environment ("+strEnvironment+")-"+strMethodName,"Local");
-		 		}
 			case "Meter":
 				return strHref;
 			case "Meter Cash Outs":
@@ -15543,14 +15654,14 @@ public class CommonWeb {
 				switch (strEnvironment)
 		 		{
 		 			case "QA":
-		 				return "https://"+strMunicipalitySubdomain+".quality.sentry-link.com/parker/payment_website"; 
+		 				return "https://"+strMunicipalitySubdomain+".quality.sentry-link.com/parker/payment_website";
 	 				case "SG":
-		 				return "https://"+strMunicipalitySubdomain+".staging.sentry-link.com/parker/payment_website"; 
+		 				return "https://"+strMunicipalitySubdomain+".staging.sentry-link.com/parker/payment_website";
 		 			case "PROD":
-		 				return "https://"+strMunicipalitySubdomain+".com/parker/payment_website"; 
+		 				return "https://"+strMunicipalitySubdomain+".com/parker/payment_website";
 		 			default:
 		 				UpdateErrorMessageWithPivotalData(objDictionary,null,"The URL has not been added for the ("+strPageName+") with Environment ("+strEnvironment+")-"+strMethodName,"Local");
-				}   
+				} 
 			case "Permit Group":
 				return driver.getCurrentUrl();
 			case "Permit Groups":
@@ -16179,6 +16290,15 @@ public class CommonWeb {
 					default:
 						UpdateErrorMessageWithPivotalData(objDictionary,driver,"The Table (" + strTableName + ") for the page (" + strPageName + ") had not been added-"+strMethodName,"Local");
 				}
+			case "Permit Groups":
+				switch (strTableName)
+				{
+					case "Permit Groups":
+						try { return driver.findElement(By.xpath("//table[contains(@class,'table table-sm table-hover')]"));}
+						catch(Exception e) {return null;}
+					default:
+						UpdateErrorMessageWithPivotalData(objDictionary,driver,"The Table (" + strTableName + ") for the page (" + strPageName + ") had not been added-"+strMethodName,"Local");
+				}
 			case "Please choose a Municipality":
 				switch (strTableName)
 				{
@@ -16731,6 +16851,17 @@ public class CommonWeb {
 					case "Email":
 						try { return driver.findElement(By.xpath("//input[contains(@name,'email')]"));}
 						catch(Exception e) {return null;}
+					default:
+						UpdateErrorMessageWithPivotalData(objDictionary,driver,"The Textfield (" + strTextFieldName + ") for the page (" + strPageName + ") had not been added-"+strMethodName,"Local");
+				}
+				break;
+			case "Edit Permit Group":
+				switch (strTextFieldName)
+				{
+					case "SMS Confirmation Request Text":
+						try {return driver.findElement(By.id("permit_group_confirmation_request_message"));}catch(Exception e) {return null;}
+					case "SMS Confirmation Response Text":
+						try {return driver.findElement(By.id("permit_group_confirmation_response_message"));}catch(Exception e) {return null;}
 					default:
 						UpdateErrorMessageWithPivotalData(objDictionary,driver,"The Textfield (" + strTextFieldName + ") for the page (" + strPageName + ") had not been added-"+strMethodName,"Local");
 				}

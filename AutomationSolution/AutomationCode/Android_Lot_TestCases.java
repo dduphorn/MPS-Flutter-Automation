@@ -16,6 +16,8 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
+import java.util.regex.Pattern;
+import java.util.regex.Matcher;
 import java.util.Set;
 import java.util.TimeZone;
 
@@ -571,7 +573,7 @@ public class Android_Lot_TestCases
 			if(strEnvironment.equals("PROD")){try {Thread.sleep(60000);}catch (Exception e) {}}
 			driver.navigate().refresh();
 			//Click Download File
-			try {Thread.sleep(5000);}catch (Exception e) {} 
+			try {Thread.sleep(6000);}catch (Exception e) {} 
 			clsCommonWeb.ClickLink(objDictionary, driver, "CSV Reports", "Download Parking Sessions", 1);
 			try {Thread.sleep(4000);}catch (Exception e) {} 
 			String fileName = clsCommonWeb.StoreText(objDictionary, driver, "CSV Reports", "CSV File Name", 0, "strDownloadName").replace("Download ", "");
@@ -677,6 +679,7 @@ public class Android_Lot_TestCases
 	    objDictionary.put("strDaysBeforePermitStarts","-14");
 	    objDictionary.put("strDaysBeforePermitEnds","-7");
 	    clsCommonWeb.SENTRYLINK_AddOrUpdatePermitRates(objDictionary);
+	    objDictionary.put("strPermitGroupURL","QCODE");
 		clsCommonWeb.SENTRYLINK_AddOrUpdatePermitGroup(objDictionary);     
 	    AndroidDriver smsdriver = clsCommonMobile.SetSmsDriver(objDictionary, "True");
 	    try {Thread.sleep(2500);}catch (Exception e) {}
@@ -687,6 +690,8 @@ public class Android_Lot_TestCases
 	    smsdriver.findElement(By.xpath("//android.widget.EditText[@resource-id='ContactSearchField']")).sendKeys("6124825433");
 	    try {Thread.sleep(500);}catch (Exception e) {}
 	    smsdriver.findElement(By.xpath("//android.view.View[@resource-id='GlideMonogram']")).click();
+	    try {Thread.sleep(500);}catch (Exception e) {}
+	    smsdriver.findElement(By.xpath("//android.view.View[@resource-id=\"MIRROR_EXTENDED_FAB_UI\"]/android.view.View/android.widget.Button")).click();
 	    try {Thread.sleep(500);}catch (Exception e) {}
 	    smsdriver.findElement(By.id("com.google.android.apps.messaging:id/compose_message_text")).sendKeys("1717");
 	    try {Thread.sleep(500);}catch (Exception e) {}
@@ -702,8 +707,10 @@ public class Android_Lot_TestCases
 	        try {Thread.sleep(1000);}catch (Exception e) {}
 	        strMessage = smsdriver.findElement(By.xpath("(//android.widget.TextView[@resource-id=\"message_text\"])[1]")).getText();
 	    }
-	    String url = strMessage.substring(strMessage.lastIndexOf("https://"));
-	    // Close the Messenger Session
+	    Pattern pattern = Pattern.compile("https://\\S+");
+	  	Matcher matcher = pattern.matcher(strMessage);
+	  	String url = matcher.find() ? matcher.group() : null;
+	  	// Close the Messenger Session
 	    smsdriver.quit();
 	    //Open URL in Chrome Browser on Device
 	    AndroidDriver chromeDriver = clsCommonMobile.SetChromeDriver(objDictionary);
@@ -767,6 +774,7 @@ public class Android_Lot_TestCases
 	    objDictionary.put("strDaysBeforePermitStarts","-14");
 	    objDictionary.put("strDaysBeforePermitEnds","-7");
 	    clsCommonWeb.SENTRYLINK_AddOrUpdatePermitRates(objDictionary);
+	    objDictionary.put("strPermitGroupURL","QCODE");
 		clsCommonWeb.SENTRYLINK_AddOrUpdatePermitGroup(objDictionary);     
 	    AndroidDriver smsdriver = clsCommonMobile.SetSmsDriver(objDictionary, "True");
 	    WebDriverWait wait = new WebDriverWait(smsdriver, Duration.ofSeconds(15));
@@ -788,8 +796,108 @@ public class Android_Lot_TestCases
 	        try {Thread.sleep(1000);}catch (Exception e) {}
 	        strMessage = smsdriver.findElement(By.xpath("(//android.widget.TextView[@resource-id=\"message_text\"])[1]")).getText();
 	    }
-	    String url = strMessage.substring(strMessage.lastIndexOf("https://"));
-	    // Close the Messenger Session
+		Pattern pattern = Pattern.compile("https://\\S+");
+	  	Matcher matcher = pattern.matcher(strMessage);
+	  	String url = matcher.find() ? matcher.group() : null;
+	  	// Close the Messenger Session
+	    smsdriver.quit();
+	    //Open URL in Chrome Browser on Device
+	    AndroidDriver chromeDriver = clsCommonMobile.SetChromeDriver(objDictionary);
+	    // Navigate to URL
+	    chromeDriver.get(url);
+	    try {Thread.sleep(2000);}catch (Exception e) {}
+	    //Validate Alert Text
+	    clsCommonWeb.VerificationPointText(objDictionary, chromeDriver, "Purchase Permit", "Alert Text", 1, "Contains", "QR code parking is not enabled for this location.");
+		//The permit or QR code is no longer valid.
+	    clsCommonWeb.VerificationPointText(objDictionary, chromeDriver, "Purchase Permit", "Page Header", 1, "Contains", "The permit or QR code is no longer valid.");
+	    chromeDriver.quit();
+	}
+	
+	
+	@Test(priority=9001,groups={"Smoke"})
+    public void AL1000_A_PRE_SMS_PN_VPA_VPH() throws Exception
+    {
+        objDictionary.put("strAssociatedBug", "");
+        objDictionary.put("strMobileDeviceType", "ANDROID");
+        HttpConnections clsHttpConnections = new HttpConnections();
+        CommonANDROID clsCommonMobile = new CommonANDROID ();
+        CommonWeb clsCommonWeb = new CommonWeb();
+        clsCommonMobile.SENTRYMOBILE_AddReportVariables(objDictionary);
+        Reporter.log("***************TestCase Description******************************************");
+        Reporter.log("PRE: Permit Rate Expired                                                     ");
+        Reporter.log("SMS: Send Short Message Service                                              ");
+        Reporter.log("PN: Permit Now                                                               ");
+        Reporter.log("VPA: Validate Page Alert = QR code parking is not enabled for this location. ");
+        Reporter.log("VPH: Validate Page Header = The permit or QR code is no longer valid.");
+        Reporter.log("****************************************************************");
+        //Exit Lot If parked
+        String strSpaceName = "LOT";
+        String strLicensePlateNumber = ("LA0"+strSpaceName+"BB").toUpperCase();
+        String strLotExitId = objDictionary.get("strLotExitId");
+	    //Exit Lot
+	    clsHttpConnections.CURL_ExitLot(objDictionary,strLicensePlateNumber, "MN",strLotExitId,"False");
+	    //Delete Active Permits
+	    clsHttpConnections.JsonDeleteAllActivePermits(objDictionary,"");
+	    //Remove all License Plate
+	    clsHttpConnections.HTTPCONNECTIONS_DeleteAllParkerLicensePlates(objDictionary);
+	    //Add License Plate
+	    clsHttpConnections.POST_LicensePlate(objDictionary,"Parker", strLicensePlateNumber,"Minnesota");
+	    //Add Or Update Permit Group
+  		objDictionary.put("strPermitCost","2.00");
+  		objDictionary.put("strPermitGroup","Student");
+  		objDictionary.put("strPermitRate","Daily");
+  		objDictionary.put("strLicensePlateNumber",strLicensePlateNumber);
+  		objDictionary.put("strDaysBeforePermitStarts","-14");
+  		objDictionary.put("strDaysBeforePermitEnds","-7");
+  		String strEnvironment = objDictionary.get("strEnvironment");
+  		if(strEnvironment.equals("SG")){objDictionary.put("strLotTaxRate","(0.000%)-Lot Auto One-ParkingFeeLineItem");}
+  		else if(strEnvironment.equals("PROD")){objDictionary.put("strLotTaxRate","(0.000%)-Lot Automation-ParkingFeeLineItem");}
+  		String strStartHour = "0";
+  		String strEndHour = "23";
+  		objDictionary.put("strStartHour",strStartHour);
+  		objDictionary.put("strEndHour",strEndHour);
+  		//Permit Rate Expired
+  		clsCommonWeb.SENTRYLINK_AddOrUpdatePermitRates(objDictionary);
+	    //Add Or Update Permit Group
+	    objDictionary.put("strPermitCost","2.00");
+	    objDictionary.put("strPermitGroup","Student");
+	    objDictionary.put("strPermitRate","Hourly 1");
+	    objDictionary.put("strLicensePlateNumber",strLicensePlateNumber);
+	    objDictionary.put("strDaysBeforePermitStarts","-14");
+	    objDictionary.put("strDaysBeforePermitEnds","-7");
+	    clsCommonWeb.SENTRYLINK_AddOrUpdatePermitRates(objDictionary);
+	    objDictionary.put("strPermitGroupURL","Permit Now");
+  		clsCommonWeb.SENTRYLINK_AddOrUpdatePermitGroup(objDictionary);     
+	    AndroidDriver smsdriver = clsCommonMobile.SetSmsDriver(objDictionary, "True");
+	    try {Thread.sleep(2500);}catch (Exception e) {}
+	    CommonANDROID_Flutter.SMS_DismissOnboarding(smsdriver);
+	    try {Thread.sleep(500);}catch (Exception e) {}
+	    smsdriver.findElement(By.id("com.google.android.apps.messaging:id/start_chat_fab")).click();
+	    try {Thread.sleep(500);}catch (Exception e) {}
+	    smsdriver.findElement(By.xpath("//android.widget.EditText[@resource-id='ContactSearchField']")).sendKeys("6124825433");
+	    try {Thread.sleep(500);}catch (Exception e) {}
+	    smsdriver.findElement(By.xpath("//android.view.View[@resource-id='GlideMonogram']")).click();
+	    try {Thread.sleep(500);}catch (Exception e) {}
+	    smsdriver.findElement(By.xpath("//android.view.View[@resource-id=\"MIRROR_EXTENDED_FAB_UI\"]/android.view.View/android.widget.Button")).click();
+	    try {Thread.sleep(500);}catch (Exception e) {}
+	    smsdriver.findElement(By.id("com.google.android.apps.messaging:id/compose_message_text")).sendKeys("1717");
+	    try {Thread.sleep(500);}catch (Exception e) {}
+	    smsdriver.findElement(By.xpath("//android.view.View[@resource-id=\"Compose:Draft:Send\"]/android.widget.Button")).click();
+	    try {Thread.sleep(5000);}catch (Exception e) {}
+	    String strMessage = smsdriver.findElement(By.xpath("(//android.widget.TextView[@resource-id=\"message_text\"])[1]")).getText();
+	    if(strMessage.contains("opt-in"))
+	    {
+	        String strOptInNumber = strMessage.replaceAll("\\D+", "");  // removes everything that's not a digit
+	        smsdriver.findElement(By.id("com.google.android.apps.messaging:id/compose_message_text")).sendKeys(strOptInNumber);
+	        try {Thread.sleep(1000);}catch (Exception e) {}
+	        smsdriver.findElement(By.xpath("//android.view.View[@resource-id=\"Compose:Draft:Send\"]/android.widget.Button")).click();
+	        try {Thread.sleep(1000);}catch (Exception e) {}
+	        strMessage = smsdriver.findElement(By.xpath("(//android.widget.TextView[@resource-id=\"message_text\"])[1]")).getText();
+	    }
+	    Pattern pattern = Pattern.compile("https://\\S+");
+	  	Matcher matcher = pattern.matcher(strMessage);
+	  	String url = matcher.find() ? matcher.group() : null;
+	  	// Close the Messenger Session
 	    smsdriver.quit();
 	    //Open URL in Chrome Browser on Device
 	    AndroidDriver chromeDriver = clsCommonMobile.SetChromeDriver(objDictionary);
@@ -1005,6 +1113,9 @@ public class Android_Lot_TestCases
 		//Add License Plate
 		String strLicensePlateState = "Minnesota";
 		clsHttpConnections.POST_LicensePlate(objDictionary,"Parker", strLicensePlateNumber,strLicensePlateState);
+		objDictionary.put("strPermitGroup","Student");
+		objDictionary.put("strPermitGroupURL","QCODE");
+		clsCommonWeb.SENTRYLINK_AddOrUpdatePermitGroupURL(objDictionary); 
 		//Add Or Update Permit Group
 		double dblPermitCost = 2.00;
 		String strPermitCost = "2.00";objDictionary.put("strPermitCost",strPermitCost);
@@ -1027,6 +1138,8 @@ public class Android_Lot_TestCases
 	    try {Thread.sleep(500);}catch (Exception e) {}
 	    smsdriver.findElement(By.xpath("//android.view.View[@resource-id='GlideMonogram']")).click();
 	    try {Thread.sleep(500);}catch (Exception e) {}
+	    smsdriver.findElement(By.xpath("//android.view.View[@resource-id=\"MIRROR_EXTENDED_FAB_UI\"]/android.view.View/android.widget.Button")).click();
+	    try {Thread.sleep(500);}catch (Exception e) {}
 	    smsdriver.findElement(By.id("com.google.android.apps.messaging:id/compose_message_text")).sendKeys("1717");
 	    try {Thread.sleep(500);}catch (Exception e) {}
 	    smsdriver.findElement(By.xpath("//android.view.View[@resource-id=\"Compose:Draft:Send\"]/android.widget.Button")).click();
@@ -1043,8 +1156,10 @@ public class Android_Lot_TestCases
 	    }
 	    //Park in Lot
 	  	clsHttpConnections.CURL_ParkInLot(objDictionary,strLicensePlateNumber, "MN",strLotEntryId);
-	  	String url = strMessage.substring(strMessage.lastIndexOf("https://"));
-	    // Close the Messenger Session
+	  	Pattern pattern = Pattern.compile("https://\\S+");
+	  	Matcher matcher = pattern.matcher(strMessage);
+	  	String url = matcher.find() ? matcher.group() : null;
+	  	// Close the Messenger Session
 	    smsdriver.quit();
 	    //Open URL in Chrome Browser on Device
 	    AndroidDriver chromeDriver = clsCommonMobile.SetChromeDriver(objDictionary);
@@ -1138,6 +1253,178 @@ public class Android_Lot_TestCases
 		if(!strAssociatedBug.equals("")){Reporter.log("<font color='Blue'>"+strAssociatedBug+"-This Test passed remove the AssociatedBug</font>");}
 	}
 	
+	@Test(priority=9002,groups={"Smoke"})
+	public void AL1002_A_SMS_PN_LP_VCAPS_LE_VSPS()throws Exception
+	{
+		objDictionary.put("strAssociatedBug", "");
+		objDictionary.put("strMobileDeviceType", "ANDROID");
+		HttpConnections clsHttpConnections = new HttpConnections();
+		CommonANDROID clsCommonMobile = new CommonANDROID ();
+		CommonWeb clsCommonWeb = new CommonWeb();
+		Meter clsMeter = new Meter();
+		clsCommonMobile.SENTRYMOBILE_AddReportVariables(objDictionary);
+		Reporter.log("***************TestCase Description*****************************");
+		Reporter.log("SMS: Send Short Message Service                                 ");
+		Reporter.log("PN: Permit Now                                                  ");
+		Reporter.log("PP: Purchase Permit                                             ");
+		Reporter.log("LP: Lot Park                                                    ");
+		Reporter.log("VCAPS: Validate CA Parking Session                              ");
+  		Reporter.log("LE: Lot Exit                                                    ");
+  		Reporter.log("VSPS: Validate Sentry Parking Session                           ");
+  		Reporter.log("****************************************************************");
+		//Exit Lot If parked
+		String strSpaceName = "LOT";
+		String strLicensePlateNumber = ("LA0"+strSpaceName+"AA").toUpperCase();
+		String strLotEntryId = objDictionary.get("strLotEntryId");
+		String strLotExitId = objDictionary.get("strLotExitId");
+		//Exit Lot
+		clsHttpConnections.CURL_ExitLot(objDictionary,strLicensePlateNumber, "MN",strLotExitId,"False");
+		//Delete Active Permits
+		clsHttpConnections.JsonDeleteAllActivePermits(objDictionary,"");
+		//Remove all License Plate
+		clsHttpConnections.HTTPCONNECTIONS_DeleteAllParkerLicensePlates(objDictionary);
+		//Add License Plate
+		String strLicensePlateState = "Minnesota";
+		clsHttpConnections.POST_LicensePlate(objDictionary,"Parker", strLicensePlateNumber,strLicensePlateState);
+		objDictionary.put("strPermitGroup","Student");
+		objDictionary.put("strPermitGroupURL","Permit Now");
+		clsCommonWeb.SENTRYLINK_AddOrUpdatePermitGroupURL(objDictionary); 
+		//Add Or Update Permit Group
+		double dblPermitCost = 2.00;
+		String strPermitCost = "2.00";objDictionary.put("strPermitCost",strPermitCost);
+		objDictionary.put("strPermitGroup","Student");
+		String strPermitRate = "Hourly 1";objDictionary.put("strPermitRate",strPermitRate);
+		objDictionary.put("strLicensePlateNumber",strLicensePlateNumber);
+		objDictionary.put("strDaysBeforePermitStarts","-7");
+		objDictionary.put("strDaysBeforePermitEnds","7");
+		String strEnvironment = objDictionary.get("strEnvironment");
+		if(strEnvironment.equals("SG")){objDictionary.put("strLotTaxRate","(0.000%)-Lot Auto One-ParkingFeeLineItem");}
+		else if(strEnvironment.equals("PROD")){objDictionary.put("strLotTaxRate","(0.000%)-Lot Automation-ParkingFeeLineItem");}
+		clsCommonWeb.SENTRYLINK_AddOrUpdatePermitRates(objDictionary);
+		AndroidDriver smsdriver = clsCommonMobile.SetSmsDriver(objDictionary, "True");
+	    try {Thread.sleep(2000);}catch (Exception e) {}
+	    CommonANDROID_Flutter.SMS_DismissOnboarding(smsdriver);
+	    try {Thread.sleep(500);}catch (Exception e) {}
+	    smsdriver.findElement(By.id("com.google.android.apps.messaging:id/start_chat_fab")).click();
+	    try {Thread.sleep(500);}catch (Exception e) {}
+	    smsdriver.findElement(By.xpath("//android.widget.EditText[@resource-id='ContactSearchField']")).sendKeys("7632968989");
+	    try {Thread.sleep(500);}catch (Exception e) {}
+	    smsdriver.findElement(By.xpath("//android.view.View[@resource-id='GlideMonogram']")).click();
+	    try {Thread.sleep(500);}catch (Exception e) {}
+	    smsdriver.findElement(By.xpath("//android.view.View[@resource-id=\"MIRROR_EXTENDED_FAB_UI\"]/android.view.View/android.widget.Button")).click();
+	    try {Thread.sleep(500);}catch (Exception e) {}
+	    smsdriver.findElement(By.id("com.google.android.apps.messaging:id/compose_message_text")).sendKeys("1717");
+	    try {Thread.sleep(500);}catch (Exception e) {}
+	    smsdriver.findElement(By.xpath("//android.view.View[@resource-id=\"Compose:Draft:Send\"]/android.widget.Button")).click();
+	    try {Thread.sleep(5000);}catch (Exception e) {}
+	    String strMessage = smsdriver.findElement(By.xpath("(//android.widget.TextView[@resource-id=\"message_text\"])[1]")).getText();
+	    if(strMessage.contains("opt-in"))
+	    {
+	        String strOptInNumber = strMessage.replaceAll("\\D+", "");  // removes everything that's not a digit
+	        smsdriver.findElement(By.id("com.google.android.apps.messaging:id/compose_message_text")).sendKeys(strOptInNumber);
+	        try {Thread.sleep(1000);}catch (Exception e) {}
+	        smsdriver.findElement(By.xpath("//android.view.View[@resource-id=\"Compose:Draft:Send\"]/android.widget.Button")).click();
+	        try {Thread.sleep(1000);}catch (Exception e) {}
+	        strMessage = smsdriver.findElement(By.xpath("(//android.widget.TextView[@resource-id=\"message_text\"])[1]")).getText();
+	    }
+	    //Park in Lot
+	  	clsHttpConnections.CURL_ParkInLot(objDictionary,strLicensePlateNumber, "MN",strLotEntryId);
+	  	Pattern pattern = Pattern.compile("https://\\S+");
+	  	Matcher matcher = pattern.matcher(strMessage);
+	  	String url = matcher.find() ? matcher.group() : null;
+	  	// Close the Messenger Session
+	    smsdriver.quit();
+	    //Open URL in Chrome Browser on Device
+	    AndroidDriver chromeDriver = clsCommonMobile.SetChromeDriver(objDictionary);
+	    // Navigate to URL
+	    chromeDriver.get(url);
+	    objDictionary.put("strMobileChrome","True");
+	    objDictionary.put("strHref",url);
+	    try {Thread.sleep(2000);}catch (Exception e) {}
+	    //Create Parking Permit
+	    String strPageSource = chromeDriver.getPageSource();
+	    clsCommonWeb.VerificationPointText(objDictionary, chromeDriver, "Purchase Permit", "Page Header", 1, "Contains", "Create Parking Permit");
+	    //Populate Permit
+	    clsCommonWeb.PopulateAction(objDictionary, chromeDriver, "Purchase Permit", "Populate Permit","{RB} SMS Parking Permits|{CB} Agree to Terms","Hourly 1|Checked");
+		//Click Next to Purchase Payment
+	    clsCommonWeb.ClickButton(objDictionary, chromeDriver, "Purchase Permit", "Next", 1, "Local");
+	    clsCommonWeb.VerificationPointText(objDictionary, chromeDriver, "Create Parking Permit", "Description", 1, "Value", strPermitRate);
+	    clsCommonWeb.VerificationPointText(objDictionary, chromeDriver, "Create Parking Permit", "Cost", 1, "Value", "$"+strPermitCost+" each");
+	    clsCommonWeb.VerificationPointText(objDictionary, chromeDriver, "Create Parking Permit", "Selected Hours", 1, "Value", "1");
+	    clsCommonWeb.VerificationPointText(objDictionary, chromeDriver, "Create Parking Permit", "Sales Tax", 1, "Value", "$0.00 (0.000%)");
+	    clsCommonWeb.VerificationPointText(objDictionary, chromeDriver, "Create Parking Permit", "Total Cost", 1, "Value", "$"+strPermitCost);
+		clsCommonWeb.VerificationPointText(objDictionary, chromeDriver, "Create Parking Permit", "Permit Valid Until Message", 1, "Value", "Permit will be valid for a duration of 1 hrs from time of purchase");
+		//Populate Parker Information
+	    clsCommonWeb.PopulateAction(objDictionary, chromeDriver, "Create Parking Permit", "Populate Parker Information","{T} Plate #|{L} Plate State|{T} Email receipt",strLicensePlateNumber+"|"+strLicensePlateState+"|darin@mpspark.com");
+	    //Populate Card
+	    clsCommonWeb.ClickButton(objDictionary, chromeDriver, "Create Parking Permit", "Card", 1, "Local");
+	    //Populate Parker Information
+	    clsCommonWeb.PopulateAction(objDictionary, chromeDriver, "Create Parking Permit", "Populate Pay With Card","{T} Card Number|{T} Expiration Date|{T} CVV","4242424242424242|0228|123");
+	    // Get the permit purchase date and time
+        Calendar calendar = Calendar.getInstance();
+        SimpleDateFormat sdf = new SimpleDateFormat("MM/dd/yyyy hh:mm a");
+        String strPermitStartDateTime = sdf.format(calendar.getTime());
+        System.out.println(strPermitStartDateTime);
+        String strPermitEndDateTime = clsCommonWeb.AddHoursToExistingTime(strPermitStartDateTime, "1","MM/dd/yyyy hh:mm a");
+	    clsCommonWeb.ClickButton(objDictionary, chromeDriver, "Create Parking Permit", "CREATE PERMIT(S)", 1, "Local");
+	    //Parking Session Permit Values
+	    String strPSPermitStartDateTime = clsCommonWeb.AddHoursToExistingTime(strPermitStartDateTime, "0","MM/dd/yyyy h:mm a");
+		String strPSPermitEndDateTime = clsCommonWeb.AddHoursToExistingTime(strPermitStartDateTime, "1","MM/dd/yyyy h:mm a");
+		SimpleDateFormat tzOnly = new SimpleDateFormat("z");
+		tzOnly.setTimeZone(TimeZone.getTimeZone("America/Chicago"));
+		objDictionary.put("strPermitInfomation", " Plate "+strLicensePlateNumber+" EXACT matched permit Valid From "+strPSPermitStartDateTime+" "+tzOnly.format(calendar.getTime())+" Valid To "+strPSPermitEndDateTime+" "+tzOnly.format(calendar.getTime()));
+	    //Validate Permit Summary
+	    clsCommonWeb.VerificationPointText(objDictionary, chromeDriver, "Purchase Permit Summary", "Success Message", 1, "Value", "Parking permit(s) successfully created.");
+	    clsCommonWeb.VerificationPointText(objDictionary, chromeDriver, "Purchase Permit Summary", "Description", 1, "Contains", strPermitRate);
+	    clsCommonWeb.VerificationPointText(objDictionary, chromeDriver, "Purchase Permit Summary", "Plate/State", 1, "Contains", strLicensePlateNumber+" / "+strLicensePlateState);
+	    clsCommonWeb.VerificationPointText(objDictionary, chromeDriver, "Purchase Permit Summary", "Number Of Permits", 1, "Contains", "Permits (1)");
+	    clsCommonWeb.VerificationPointText(objDictionary, chromeDriver, "Purchase Permit Summary", "Permit Duration", 1, "Value", strPermitStartDateTime+" to "+strPermitEndDateTime);
+		chromeDriver.quit();
+	    objDictionary.put("strMobileChrome","False");
+	   	//Validate Mobile Parking Session
+		AndroidDriver androiddriver = clsCommonMobile.SetMobileDriver(objDictionary, "SentryMobile","True","Parker"); 
+      	clsCommonMobile.SENTRYMOBILE_Open(objDictionary, androiddriver);
+      	clsCommonMobile.SENTRYMOBILE_LoginOrRegisterWithRememberMeOnEmailIdWithoutCaps(objDictionary, androiddriver, "parker",strLicensePlateNumber, "Enroll later");
+      	clsCommonMobile.SENTRYMOBILE_NavigateToPageUsingMenuButtons(objDictionary,androiddriver, "Parking Sessions");
+      	String strMeterGroup = objDictionary.get("strMeterGroup");
+      	clsCommonMobile.VerificationPointText(objDictionary, androiddriver, "Parking Sessions", "Lot", 1, "Value", "Lot : "+strMeterGroup);
+		clsCommonMobile.VerificationPointText(objDictionary, androiddriver, "Parking Sessions", "License Plate Number", 1, "Value", strLicensePlateNumber);
+		String strParkTimestamp = objDictionary.get("strParkTimestamp");
+		clsCommonMobile.VerificationPointText(objDictionary, androiddriver, "Parking Sessions", "Parked at", 1, "Value", "Parked Today at "+strParkTimestamp);
+//		//Validate Permit
+//		clsCommonMobile.SENTRYMOBILE_NavigateToPageUsingMenuButtons(objDictionary,androiddriver, "Account Details");
+//		clsCommonMobile.ClickLink(objDictionary, androiddriver, "Account Details", "Click to view active permits", 0);
+//		clsCommonMobile.VerificationPointText(objDictionary, androiddriver, "Permits", "Permitted License Plate", 1, "Value", "Permit valid for Vehicle(s) : "+strLicensePlateNumber);
+//		String strMeterName = objDictionary.get("strMeterName");
+//		clsCommonMobile.VerificationPointText(objDictionary, androiddriver, "Permits", "Permitted Lots", 1, "Value", "Lot(s) : "+strMeterName);
+//		String strMobileValidFrom = objDictionary.get("strMobileValidFrom");
+//		String strMobileValidTo = objDictionary.get("strMobileValidTo");
+//		clsCommonMobile.VerificationPointText(objDictionary, androiddriver, "Permits", "Permit Valid From", 1, "Value", strMobileValidFrom);
+//		clsCommonMobile.VerificationPointText(objDictionary, androiddriver, "Permits", "Permit Valid To", 1, "Value", strMobileValidTo);
+//		clsCommonMobile.ClickLink(objDictionary, androiddriver, "Permits", "Account Details", 0);
+//		clsCommonMobile.SENTRYMOBILE_NavigateToPageUsingMenuButtons(objDictionary,androiddriver, "Pay for lot");
+      	//Store Lot Parking Id
+		try
+		{
+			String strParkingId = clsHttpConnections.GetJsonParkingSessionId(objDictionary);
+			objDictionary.put("strParkingId", strParkingId);
+		}
+		catch (Exception e) 
+		{clsCommonMobile.UpdateErrorMessageWithPivotalData(objDictionary,androiddriver,"The GetJsonParkingSessionId Failed");}
+		//Exit Lot
+		clsHttpConnections.CURL_ExitLot(objDictionary,strLicensePlateNumber, "MN",strLotExitId,"False");
+		
+		//Validate Parking Session Removed from CA
+		try {Thread.sleep(20000);}catch (Exception e) {}
+		clsCommonMobile.SENTRYMOBILE_NavigateToPageUsingMenuButtons(objDictionary,androiddriver, "Parking Sessions");
+		clsCommonMobile.VerificationPointText(objDictionary, androiddriver, "Parking Sessions", "Lot", 1, "Does Not Exist", "");
+		androiddriver.quit();
+		Android_Lot_ParkingSessions clsAndroidLotParkingSessions = new Android_Lot_ParkingSessions ();
+		clsAndroidLotParkingSessions.SENTRYLINK_ValidateParkingSessionHistory_AL1002_A_SMS_LP_VCAPS_LE_VSPS(objDictionary, strLicensePlateNumber); 
+      	clsMeter.METER_SetMeterEndTime(objDictionary);
+		String strAssociatedBug = objDictionary.get("strAssociatedBug");if(strAssociatedBug == null){strAssociatedBug = "";}
+		if(!strAssociatedBug.equals("")){Reporter.log("<font color='Blue'>"+strAssociatedBug+"-This Test passed remove the AssociatedBug</font>");}
+	}
 	
 	//Park then Purchase Permit SL
 	@Test(priority=9003,groups={"Smoke"})

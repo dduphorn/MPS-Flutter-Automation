@@ -1800,8 +1800,35 @@ public class CommonANDROID_Flutter
 		   				snackbar = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//android.view.View[@dismissable='true' and @live-region='1']")));
 		   				break;
 		   			case "Sign Up":
-		   				wait = new WebDriverWait(androiddriver, Duration.ofSeconds(8));
-		   				snackbar = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//android.view.View[@dismissable='true' and @live-region='1']")));
+		   				if(strButtonName.equals("Sign up")) //Grok Bot 2026-12-11: poll for the transient registration snackbar (slower with Wi-Fi off)
+		   				{
+		   					//wait = new WebDriverWait(androiddriver, Duration.ofSeconds(8)); //Grok Bot 2026-12-11: original, kept as first locator below
+		   					//snackbar = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//android.view.View[@dismissable='true' and @live-region='1']")));
+		   					By[] bySignUpSnackbar = { //Grok Bot 2026-12-11
+		   						By.xpath("//android.view.View[@dismissable='true' and @live-region='1']"),
+		   						By.xpath("//*[@live-region='1' and (@content-desc!='' or @text!='')]"),
+		   						By.xpath("//*[contains(@content-desc,'Registered Successfully') or contains(@text,'Registered Successfully')]")
+		   					};
+		   					long lSignUpSnackbarEnd = System.currentTimeMillis() + 20000; //Grok Bot 2026-12-11
+		   					while(snackbar == null && System.currentTimeMillis() < lSignUpSnackbarEnd)
+		   					{
+		   						for(By bySnack : bySignUpSnackbar)
+		   						{
+		   							try {List<WebElement> lstSnack = androiddriver.findElements(bySnack); if(!lstSnack.isEmpty()) {snackbar = lstSnack.get(0); break;}} catch (Exception ignore) {}
+		   						}
+		   						if(snackbar == null) {try {Thread.sleep(250);} catch (Exception ignore) {}}
+		   					}
+		   					if(snackbar == null) //Grok Bot 2026-12-11
+		   					{
+		   						try {java.nio.file.Files.writeString(java.nio.file.Paths.get("/tmp/SignUp_NoSnackbar.xml"), androiddriver.getPageSource());} catch (Exception ignore) {}
+		   						throw new org.openqa.selenium.TimeoutException("No Sign Up snackbar after 20 seconds");
+		   					}
+		   				}
+		   				else
+		   				{
+			   				wait = new WebDriverWait(androiddriver, Duration.ofSeconds(8));
+			   				snackbar = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//android.view.View[@dismissable='true' and @live-region='1']")));
+		   				}
 		   				break;
 		   			case "Set New Password":
 		   				wait = new WebDriverWait(androiddriver, Duration.ofSeconds(15));
@@ -6051,6 +6078,12 @@ public class CommonANDROID_Flutter
 	        case "New Violation":
 	            switch (strButtonName)
 	            {
+		            case "Done":
+	                    try {
+	                        WebDriverWait wait = new WebDriverWait(androidDriver, Duration.ofSeconds(5));
+	                        return wait.until(ExpectedConditions.presenceOfElementLocated(By.xpath("//android.widget.Button[@content-desc=\"Done\"]")));
+	                    } 
+	                    catch (Exception b) {return null;}
 	            	case "Menu":
 	                    try {
 	                        WebDriverWait wait = new WebDriverWait(androidDriver, Duration.ofSeconds(5));
@@ -6456,6 +6489,18 @@ public class CommonANDROID_Flutter
 					default:
 						try {return androiddriver.findElement(By.xpath("//*[@text='"+strCheckboxName+"']"));}catch(Exception e) {return null;}
 				}
+			case "New Violation":
+				switch (strCheckboxName)
+				{
+					case "Select all":
+						try {
+						    WebDriverWait wait = new WebDriverWait(androiddriver, Duration.ofSeconds(3));
+						    return wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//android.widget.CheckBox[@content-desc=\"Select all\"]")));
+						} 
+						catch (Exception e) {return null;}
+					default:
+						try {return androiddriver.findElement(By.xpath("//*[@text='"+strCheckboxName+"']"));}catch(Exception e) {return null;}
+				}
 			case "Ticket":
 				switch (strCheckboxGroup)
 				{
@@ -6554,17 +6599,37 @@ public class CommonANDROID_Flutter
 				switch (strLinkName)
 				{
 					case "Sign out":
-						try {
-							// Scroll until the element with content-desc="Sign up" is visible
-							androidDriver.findElement(AppiumBy.androidUIAutomator("new UiScrollable(new UiSelector().scrollable(true).instance(0))" +".scrollIntoView(new UiSelector().description(\"Sign out\"))"));
-						    return androidDriver.findElement(By.xpath("//*[@content-desc='Sign out']"));
-						} 
-						catch (Exception e)  {return null;}
+						//Grok Bot 2026-12-11: original lines kept for reference; the 120 s wait was never reached when scrollIntoView threw
+						//try {
+						//WebDriverWait wait = new WebDriverWait(androidDriver, Duration.ofSeconds(120));
+						//// Scroll until the element with content-desc="Sign out" is visible
+						//androidDriver.findElement(AppiumBy.androidUIAutomator("new UiScrollable(new UiSelector().scrollable(true).instance(0))" +".scrollIntoView(new UiSelector().description(\"Sign out\"))"));
+						//// Wait for the element to be present/visible after scrolling
+						//return wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//*[@content-desc='Sign out']")));
+						//}
+						//catch (Exception e) {return null;}
+						long lSignOutEnd = System.currentTimeMillis() + 60000; //Grok Bot 2026-12-11: retry up to 60 s
+						while(System.currentTimeMillis() < lSignOutEnd)
+						{
+							try {List<WebElement> lstSignOut = androidDriver.findElements(By.xpath("//*[@content-desc='Sign out']")); if(!lstSignOut.isEmpty() && lstSignOut.get(0).isDisplayed()) {return lstSignOut.get(0);}} catch (Exception ignore) {}
+							try
+							{
+								androidDriver.findElement(AppiumBy.androidUIAutomator("new UiScrollable(new UiSelector().scrollable(true).instance(0))" +".scrollIntoView(new UiSelector().description(\"Sign out\"))")); //original scroll
+							}
+							catch (Exception eScroll)
+							{
+								try {((org.openqa.selenium.JavascriptExecutor) androidDriver).executeScript("mobile: swipeGesture", java.util.Map.of("left", 100, "top", 600, "width", 800, "height", 1200, "direction", "up", "percent", 0.75));} catch (Exception ignore) {} //Grok Bot 2026-12-11: fallback swipe up
+							}
+							try {List<WebElement> lstSignOut = androidDriver.findElements(By.xpath("//*[@content-desc='Sign out']")); if(!lstSignOut.isEmpty() && lstSignOut.get(0).isDisplayed()) {return lstSignOut.get(0);}} catch (Exception ignore) {}
+							try {Thread.sleep(500);} catch (Exception ignore) {}
+						}
+						return null; //Grok Bot 2026-12-11
 					default:
 						try {
 						    WebDriverWait wait = new WebDriverWait(androidDriver, Duration.ofSeconds(10));
 						    return wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//*[@content-desc='" + strLinkName + "']")));
-						} catch (Exception e) {return null;}
+						} 
+						catch (Exception e) {return null;}
 				}
 			case "Forgot Password":
 				switch (strLinkName)
