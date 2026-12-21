@@ -3608,6 +3608,13 @@ public class PEO_TestCases_Flutter
  		clsCommonMobile.PopulateAction(objDictionary, androidDriver, "PEO Login", "Populate Login", "{T} Email|{T} Password",strUserName.toLowerCase()+"|"+strPassword);
 		clsCommonMobile.ClickButton(objDictionary, androidDriver, "PEO Login", "Sign In",1);
 		try {Thread.sleep(1000);}catch (Exception e) {}
+		String strConditionalValue = clsCommonMobile.ConditionalStepCheckbox(objDictionary, androidDriver, "New Violation", "", "Select all", 1, "Exists", "");
+		if(strConditionalValue.equals("True"))
+		{
+			clsCommonMobile.PopulateAction(objDictionary, androidDriver, "New Violation", "Populate Enforcement Area", "{CB} Select all","Checked");
+			clsCommonMobile.ClickButton(objDictionary, androidDriver, "New Violation", "Done",1);
+			
+		}
 		clsCommonMobile.ClickButton(objDictionary, androidDriver, "New Violations", "More Options icon", 1);
 		clsCommonMobile.ClickLink(objDictionary, androidDriver, "New Violations", "Log out",1);
 		androidDriver.quit();
