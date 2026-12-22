@@ -3101,6 +3101,23 @@ public class CommonANDROID_Flutter
 			clsCommonMobile.PopulateScrollableListbox(objDictionary,androidDriver, "Add a vehicle", "Territory", strState);
 			clsCommonMobile.ClickButton(objDictionary, androidDriver, "Add a vehicle", "Add Vehicle", 1);
 		}
+		// 2026-12-21 A2058F: with location off the persistent "Location services are disabled" snackbar can swallow the Pay tap,
+		// so Select Your Vehicle never opens. Remove the snackbar and tap Pay again if the zone screen is still showing.
+		if ("False".equals(objDictionary.get("strGPSEnabled")))
+		{
+			try
+			{
+				clsCommonMobile.SENTRYMOBILE_RemoveLocationServiceMessage(objDictionary, androidDriver);
+				if (androidDriver.findElements(By.xpath("//android.widget.Button[@content-desc=\"" + strLicensePlate.toUpperCase() + "\"]")).isEmpty()
+					&& !androidDriver.findElements(By.xpath("//android.widget.ImageView[@content-desc=\"Pay\"]")).isEmpty())
+				{
+					Reporter.log("Still on the zone screen before License Plate with location off; removing the snackbar and tapping Pay again");
+					clsCommonMobile.ClickButton(objDictionary, androidDriver, "Enter your Parking Zone Number", "Pay", 1);
+					clsCommonMobile.SENTRYMOBILE_RemoveLocationServiceMessage(objDictionary, androidDriver);
+				}
+			}
+			catch (Exception e) {}
+		}
 		clsCommonMobile.ClickButton(objDictionary, androidDriver, "Select Your Vehicle", "License Plate", 1);
  	}
 	
@@ -3875,8 +3892,10 @@ public class CommonANDROID_Flutter
 					// which lands at about free start, not free start - 1. Expected meter minutes and End Time now use the free start.
 					//2026-12-06 I3084F/A2084F: free start after purchase + increment (but before + FTFP) -> meter grants the full increment and drops the FTFP, so the session ends at purchase + increment; free start before purchase + increment (I3076F) still ends at free start
 					//java.time.LocalDateTime dtEnd = blnFreeStartCaps ? dtFreeStart : dtMaxEnd;
-					java.time.LocalDateTime dtIncEnd = dtPurchase.plusMinutes(Integer.parseInt(strMeterIncrementTime));
-					java.time.LocalDateTime dtEnd = blnFreeStartCaps ? (dtFreeStart.isAfter(dtIncEnd) ? dtIncEnd : dtFreeStart) : dtMaxEnd;
+					// java.time.LocalDateTime dtIncEnd = dtPurchase.plusMinutes(Integer.parseInt(strMeterIncrementTime));
+					// java.time.LocalDateTime dtEnd = blnFreeStartCaps ? (dtFreeStart.isAfter(dtIncEnd) ? dtIncEnd : dtFreeStart) : dtMaxEnd;
+					// 2026-12-22 A2083F: when free start caps the session, the meter adds the FTFP only up to free start, so the session ends at free start, not at purchase + increment
+					java.time.LocalDateTime dtEnd = blnFreeStartCaps ? dtFreeStart : dtMaxEnd;
 					strEndTime = RateBlockPlanner.formatSessionTime(dtEnd);
 					intMeterRemainingTimeMinutes = RateBlockPlanner.roundedMinutesUntil(dtEnd, dtPurchase);
 					Reporter.log("ParkThenPay End Time from purchase: purchase="+RateBlockPlanner.formatSessionTime(dtPurchase)+", free start="+(dtFreeStart == null ? "null" : RateBlockPlanner.formatSessionTime(dtFreeStart))+", max end="+RateBlockPlanner.formatSessionTime(dtMaxEnd)+", expected end="+strEndTime+", remaining minutes="+intMeterRemainingTimeMinutes);
@@ -4220,6 +4239,7 @@ public class CommonANDROID_Flutter
 	 */
 	public void SENTRYMOBILE_RemoveLocationServiceMessage(Map<String, String> objDictionary,AppiumDriver androidDriver)
 	{
+		long lRemoveStart = System.currentTimeMillis(); // 2026-12-21b A2058F: elapsed time for the removal logs
 		String strGPSEnabled = objDictionary.get("strGPSEnabled");if(strGPSEnabled == null) {strGPSEnabled = "True";}
 		WebElement objSnackbar = null;
 		try
@@ -4234,24 +4254,75 @@ public class CommonANDROID_Flutter
 			SENTRYMOBILE_RemoveLocationServiceSettingsOverlay(androidDriver);
 			return;
 		}
-		for (int intAttempt = 1; intAttempt <= 2; intAttempt++)
+		// 2026-12-21b A2058F: mobile: swipeGesture flicks did not remove the snackbar (Darin could dismiss it by hand only with a slow drag); replaced by the slow W3C drags below
+		// for (int intAttempt = 1; intAttempt <= 2; intAttempt++)
+		// {
+		// if (objSnackbar == null) {objSnackbar = SENTRYMOBILE_FindLocationServiceMessageNow(androidDriver);}
+		// if (objSnackbar == null) {break;}
+		// String strHow = SENTRYMOBILE_SwipeElementDown(androidDriver, objSnackbar);
+		// Reporter.log("Swiped down the location services snackbar (attempt " + intAttempt + ", " + strHow + ")");
+		// if (SENTRYMOBILE_WaitForLocationServiceMessageToVanish(androidDriver, 3))
+		// {
+		// Reporter.log("The location services snackbar was removed (attempt " + intAttempt + ")");
+		// return;
+		// }
+		// objSnackbar = null;
+		// }
+		// // 2026-12-21 A2058F: swipe-down did not remove the snackbar; try horizontal swipes across it (left-to-right, then right-to-left)
+		// objSnackbar = SENTRYMOBILE_FindLocationServiceMessageNow(androidDriver);
+		// if (objSnackbar != null)
+		// {
+		// String[] arrDirections = new String[] {"right", "left"};
+		// for (String strDirection : arrDirections)
+		// {
+		// objSnackbar = SENTRYMOBILE_FindLocationServiceMessageNow(androidDriver);
+		// if (objSnackbar == null) {break;}
+		// String strHow = SENTRYMOBILE_SwipeElementHorizontal(androidDriver, objSnackbar, strDirection);
+		// Reporter.log("Swiped " + (strDirection.equals("right") ? "left-to-right" : "right-to-left") + " across the location services snackbar (" + strHow + ")");
+		// if (SENTRYMOBILE_WaitForLocationServiceMessageToVanish(androidDriver, 3))
+		// {
+		// Reporter.log("The location services snackbar was removed by the horizontal swipe (" + strDirection + ")");
+		// return;
+		// }
+		// }
+		// }
+		// 2026-12-21b A2058F: slow W3C drags (LEFT, then RIGHT, then DOWN), up to 3 rounds; Darin dismissed the snackbar by hand with a slow swipe
+		for (int intRound = 1; intRound <= 3; intRound++)
 		{
-			if (objSnackbar == null) {objSnackbar = SENTRYMOBILE_FindLocationServiceMessageNow(androidDriver);}
-			if (objSnackbar == null) {break;}
-			String strHow = SENTRYMOBILE_SwipeElementDown(androidDriver, objSnackbar);
-			Reporter.log("Swiped down the location services snackbar (attempt " + intAttempt + ", " + strHow + ")");
-			if (SENTRYMOBILE_WaitForLocationServiceMessageToVanish(androidDriver, 3))
+			String[] arrDrags = new String[] {"left", "right", "down"};
+			for (String strDrag : arrDrags)
 			{
-				Reporter.log("The location services snackbar was removed (attempt " + intAttempt + ")");
-				return;
+				WebElement objDragTarget = SENTRYMOBILE_FindLocationServiceMessageNow(androidDriver);
+				if (objDragTarget == null)
+				{
+					Reporter.log("The location services snackbar was removed before the slow " + strDrag + " drag (round " + intRound + ") after " + String.format("%.1f", (System.currentTimeMillis() - lRemoveStart) / 1000.0) + " s");
+					return;
+				}
+				String strDragHow = SENTRYMOBILE_SlowDragLocationServiceMessage(androidDriver, objDragTarget, strDrag);
+				Reporter.log("Slow " + strDrag + " drag on the location services snackbar (round " + intRound + ", " + strDragHow + ")");
+				if (SENTRYMOBILE_WaitForLocationServiceMessageToVanish(androidDriver, 3))
+				{
+					Reporter.log("The location services snackbar was removed by the slow " + strDrag + " drag (round " + intRound + ") after " + String.format("%.1f", (System.currentTimeMillis() - lRemoveStart) / 1000.0) + " s");
+					return;
+				}
 			}
-			objSnackbar = null;
 		}
-		//Still there: give the SnackBar time to time out by itself
-		if (SENTRYMOBILE_WaitForLocationServiceMessageToVanish(androidDriver, 10))
-		{Reporter.log("The location services snackbar timed out by itself after the swipes");}
+		// 2026-12-21b A2058F: still there after 3 rounds of slow drags: poll up to 20 s more for it to vanish on its own
+		if (SENTRYMOBILE_FindLocationServiceMessageNow(androidDriver) != null && SENTRYMOBILE_WaitForLocationServiceMessageToVanish(androidDriver, 20))
+		{
+			Reporter.log("The location services snackbar timed out by itself after the slow drags, " + String.format("%.1f", (System.currentTimeMillis() - lRemoveStart) / 1000.0) + " s after removal started");
+			return;
+		}
+		// //Still there: give the SnackBar time to time out by itself
+		// if (SENTRYMOBILE_WaitForLocationServiceMessageToVanish(androidDriver, 10))
+		// {Reporter.log("The location services snackbar timed out by itself after the swipes");}
+		// else
+		// {Reporter.log("<font color='orange'>The location services snackbar was still displayed after 2 swipes and a 10 second wait. Proceeding.</font>");}
+		// 2026-12-21b A2058F: old wording said "after 2 swipes"; replaced by the log below
+		if (SENTRYMOBILE_FindLocationServiceMessageNow(androidDriver) == null)
+		{Reporter.log("The location services snackbar is no longer displayed after the removal attempts, " + String.format("%.1f", (System.currentTimeMillis() - lRemoveStart) / 1000.0) + " s after removal started");}
 		else
-		{Reporter.log("<font color='orange'>The location services snackbar was still displayed after 2 swipes and a 10 second wait. Proceeding.</font>");}
+		{Reporter.log("<font color='orange'>The location services snackbar was still displayed after 3 rounds of slow left/right/down drags and a 20 second wait (" + String.format("%.1f", (System.currentTimeMillis() - lRemoveStart) / 1000.0) + " s). Proceeding.</font>");}
 	}
 
 	/** True when the location services snackbar is gone within intSeconds (polls every 500 ms). */
@@ -4298,6 +4369,83 @@ public class CommonANDROID_Flutter
 			}
 			catch (Exception e2) {return "swipe failed: " + e2.getMessage();}
 		}
+	}
+	// 2026-12-21 A2058F: swipe an element horizontally (strDirection "right" = left-to-right, "left" = right-to-left): mobile: swipeGesture first, W3C pointer swipe inside its bounds as fallback. Returns how.
+	public String SENTRYMOBILE_SwipeElementHorizontal(AppiumDriver androidDriver, WebElement objElement, String strDirection)
+	{
+		try
+		{
+			Map<String, Object> mapArgs = new HashMap<>();
+			mapArgs.put("elementId", ((RemoteWebElement) objElement).getId());
+			mapArgs.put("direction", strDirection);
+			mapArgs.put("percent", 0.9);
+			androidDriver.executeScript("mobile: swipeGesture", mapArgs);
+			return "mobile: swipeGesture " + strDirection;
+		}
+		catch (Exception e)
+		{
+			try
+			{
+				Rectangle rect = objElement.getRect();
+				int intY = rect.getY() + rect.getHeight() / 2;
+				int intLeft = rect.getX() + Math.max(2, rect.getWidth() / 20);
+				int intRight = rect.getX() + rect.getWidth() - Math.max(2, rect.getWidth() / 20);
+				int intStartX = strDirection.equals("right") ? intLeft : intRight;
+				int intEndX = strDirection.equals("right") ? intRight : intLeft;
+				PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
+				Sequence swipe = new Sequence(finger, 1);
+				swipe.addAction(finger.createPointerMove(Duration.ZERO, PointerInput.Origin.viewport(), intStartX, intY));
+				swipe.addAction(finger.createPointerDown(PointerInput.MouseButton.LEFT.asArg()));
+				swipe.addAction(finger.createPointerMove(Duration.ofMillis(400), PointerInput.Origin.viewport(), intEndX, intY));
+				swipe.addAction(finger.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
+				androidDriver.perform(Collections.singletonList(swipe));
+				return "W3C swipe " + strDirection + " (swipeGesture failed: " + e.getMessage() + ")";
+			}
+			catch (Exception e2) {return "horizontal swipe failed: " + e2.getMessage();}
+		}
+	}
+
+	// 2026-12-21b A2058F: slow W3C pointer drag on the location services snackbar. strDirection: "left" starts at the text area center-left and drags to x = 5% of the screen width;
+	// "right" starts at the text area center-right and drags to x = 95%; "down" starts at the snackbar center and drags to the bottom edge. Holds ~150 ms after pointerDown, moves over ~900 ms. Returns how.
+	public String SENTRYMOBILE_SlowDragLocationServiceMessage(AppiumDriver androidDriver, WebElement objElement, String strDirection)
+	{
+		try
+		{
+			Rectangle rect = objElement.getRect();
+			org.openqa.selenium.Dimension dimScreen = androidDriver.manage().window().getSize();
+			int intScreenW = dimScreen.getWidth();
+			int intScreenH = dimScreen.getHeight();
+			int intCenterX = rect.getX() + rect.getWidth() / 2;
+			int intCenterY = rect.getY() + rect.getHeight() / 2;
+			int intStartX = intCenterX, intStartY = intCenterY, intEndX = intCenterX, intEndY = intCenterY;
+			if (strDirection.equals("left"))
+			{
+				intStartX = rect.getX() + rect.getWidth() / 3; //text area, left of center (away from the Settings action)
+				intEndX = (int) (intScreenW * 0.05);
+			}
+			else if (strDirection.equals("right"))
+			{
+				intStartX = rect.getX() + rect.getWidth() * 2 / 3; //text area, right of center but left of the Settings action
+				intEndX = (int) (intScreenW * 0.95);
+			}
+			else //down
+			{
+				intEndY = intScreenH - 2;
+			}
+			intStartX = Math.max(1, Math.min(intScreenW - 2, intStartX));
+			intEndX = Math.max(1, Math.min(intScreenW - 2, intEndX));
+			PointerInput finger = new PointerInput(PointerInput.Kind.TOUCH, "finger");
+			Sequence drag = new Sequence(finger, 1);
+			drag.addAction(finger.createPointerMove(Duration.ZERO, PointerInput.Origin.viewport(), intStartX, intStartY));
+			drag.addAction(finger.createPointerDown(PointerInput.MouseButton.LEFT.asArg()));
+			drag.addAction(new org.openqa.selenium.interactions.Pause(finger, Duration.ofMillis(150)));
+			drag.addAction(finger.createPointerMove(Duration.ofMillis(900), PointerInput.Origin.viewport(), intEndX, intEndY));
+			drag.addAction(new org.openqa.selenium.interactions.Pause(finger, Duration.ofMillis(100)));
+			drag.addAction(finger.createPointerUp(PointerInput.MouseButton.LEFT.asArg()));
+			androidDriver.perform(Collections.singletonList(drag));
+			return "W3C slow drag (" + intStartX + "," + intStartY + ") -> (" + intEndX + "," + intEndY + ")";
+		}
+		catch (Exception e) {return "slow drag failed: " + e.getMessage();}
 	}
 
 	/** Older app builds showed the location message with a 'Settings' button; swipe that overlay down if it is there (1 s check). */

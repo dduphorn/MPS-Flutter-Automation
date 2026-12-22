@@ -11398,7 +11398,7 @@ public class CommonWeb {
 					clsCommonWeb.PopulateAction(objDictionary, driver, "Edit Permit Group", "Populate SMS Confirmation Request Text","{T} SMS Confirmation Request Text", "\"Reply with {CODE} to opt-in to SMS parking.\\nLearn more: https://");
 					clsCommonWeb.PopulateAction(objDictionary, driver, "Edit Permit Group", "Populate SMS Confirmation Response Text","{T} SMS Confirmation Response Text", "\"Hello! This is Lot Automation Parking, you are now opted-in. For help, reply HELP, to opt-out, reply STOP. Follow the link to pay for parking: https://lotautomation.staging.sentry-link.com/qrcode/61147c1014d84a");
 					clsCommonWeb.ClickButton(objDictionary, driver, "Edit Permit Group", "submit", 1, "Local");
-					try {Thread.sleep(2000);} catch (Exception e) {}
+					try {Thread.sleep(3000);} catch (Exception e) {}
 					clsCommonWeb.ClickTableLinkByColumnValue(objDictionary, driver, "Permit Groups", "Permit Groups", 1, 1, "Student", "Edit");
 					clsCommonWeb.PopulateAction(objDictionary, driver, "Edit Permit Group", "Populate SMS enabled","{CB} SMS enabled", "UnChecked");
 					clsCommonWeb.ClickButton(objDictionary, driver, "Edit Permit Group", "submit", 1, "Local");
@@ -18811,8 +18811,11 @@ public class CommonWeb {
 				switch (strRadiobuttonName)
 				{
 					case "Approve Violation":
-						try {return driver.findElement(By.xpath("//input[contains(@id,'approved_true')]"));}
-						catch(Exception e){return null;}
+					    try {
+					        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+					        return wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//label[contains(.,'Approve Violation')]/input[@type='radio']")));
+					    } 
+					    catch (Exception e) {return null;}
 					case "Reject Violation":
 						try {return driver.findElement(By.xpath("//input[contains(@id,'approved_false')]"));}
 						catch(Exception e){return null;}
@@ -18869,7 +18872,7 @@ public class CommonWeb {
 				            if (String.valueOf(((JavascriptExecutor) driver).executeScript("return document.readyState")).equals("complete")) { break;}
 				        }
 		    		}
-	        		else if(strHandleUrl.contains("rate_block_groups")||strHandleUrl.contains("open_parking_lots")||strHandleUrl.contains("kiosks")||strHandleUrl.contains("rate_sets")||strHandleUrl.contains("meter_groups")||strHandleUrl.contains("ticket_services")||strHandleUrl.contains("devices/meters")||strHandleUrl.contains("csv_reports"))
+	        		else if(strHandleUrl.contains("rate_block_groups")||strHandleUrl.contains("open_parking_lots")||strHandleUrl.contains("kiosks")||strHandleUrl.contains("rate_sets")||strHandleUrl.contains("meter_groups")||strHandleUrl.contains("ticket_services")||strHandleUrl.contains("devices/meters")||strHandleUrl.contains("csv_reports")||strHandleUrl.contains("permit_groups"))
 	        		{
 	        			if(strPageURL.contains(strHandleUrl))
 			    		{
