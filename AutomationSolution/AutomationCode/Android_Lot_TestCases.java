@@ -693,7 +693,9 @@ public class Android_Lot_TestCases
 	    try {Thread.sleep(500);}catch (Exception e) {}
 	    smsdriver.findElement(By.xpath("//android.view.View[@resource-id=\"MIRROR_EXTENDED_FAB_UI\"]/android.view.View/android.widget.Button")).click();
 	    try {Thread.sleep(500);}catch (Exception e) {}
-	    smsdriver.findElement(By.id("com.google.android.apps.messaging:id/compose_message_text")).sendKeys("1717");
+	    // 2026-12-21 Messages compose field fallback (newer Google Messages Compose UI)
+	    // smsdriver.findElement(By.id("com.google.android.apps.messaging:id/compose_message_text")).sendKeys("1717"); // 2026-12-21 replaced: compose_message_text lookup via SMS_FindComposeField
+	    SMS_FindComposeField(smsdriver).sendKeys("1717");
 	    try {Thread.sleep(500);}catch (Exception e) {}
 	    smsdriver.findElement(By.xpath("//android.view.View[@resource-id=\"Compose:Draft:Send\"]/android.widget.Button")).click();
 	    try {Thread.sleep(5000);}catch (Exception e) {}
@@ -701,7 +703,9 @@ public class Android_Lot_TestCases
 	    if(strMessage.contains("opt-in"))
 	    {
 	        String strOptInNumber = strMessage.replaceAll("\\D+", "");  // removes everything that's not a digit
-	        smsdriver.findElement(By.id("com.google.android.apps.messaging:id/compose_message_text")).sendKeys(strOptInNumber);
+	        // 2026-12-21 Messages compose field fallback (newer Google Messages Compose UI)
+	        // smsdriver.findElement(By.id("com.google.android.apps.messaging:id/compose_message_text")).sendKeys(strOptInNumber); // 2026-12-21 replaced: compose_message_text lookup via SMS_FindComposeField
+	        SMS_FindComposeField(smsdriver).sendKeys(strOptInNumber);
 	        try {Thread.sleep(1000);}catch (Exception e) {}
 	        smsdriver.findElement(By.xpath("//android.view.View[@resource-id=\"Compose:Draft:Send\"]/android.widget.Button")).click();
 	        try {Thread.sleep(1000);}catch (Exception e) {}
@@ -783,14 +787,18 @@ public class Android_Lot_TestCases
 		wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//android.widget.EditText[@resource-id='ContactSearchField']"))).sendKeys("6124825433");
 		wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//android.view.View[@resource-id='GlideMonogram']"))).click();
 		wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//android.view.View[@resource-id=\"MIRROR_EXTENDED_FAB_UI\"]/android.view.View/android.widget.Button"))).click();
-		wait.until(ExpectedConditions.elementToBeClickable(By.id("com.google.android.apps.messaging:id/compose_message_text"))).sendKeys("1717");
+		// 2026-12-21 Messages compose field fallback (newer Google Messages Compose UI)
+		// wait.until(ExpectedConditions.elementToBeClickable(By.id("com.google.android.apps.messaging:id/compose_message_text"))).sendKeys("1717"); // 2026-12-21 replaced: compose_message_text lookup via SMS_FindComposeField
+		SMS_FindComposeField(smsdriver).sendKeys("1717");
 		wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//android.view.View[@resource-id=\"Compose:Draft:Send\"]/android.widget.Button"))).click();
 		try {Thread.sleep(5000);}catch (Exception e) {}
 		String strMessage = wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("(//android.widget.TextView[@resource-id=\"message_text\"])[1]"))).getText();
 		if(strMessage.contains("opt-in"))
 	    {
 	        String strOptInNumber = strMessage.replaceAll("\\D+", "");  // removes everything that's not a digit
-	        smsdriver.findElement(By.id("com.google.android.apps.messaging:id/compose_message_text")).sendKeys(strOptInNumber);
+	        // 2026-12-21 Messages compose field fallback (newer Google Messages Compose UI)
+	        // smsdriver.findElement(By.id("com.google.android.apps.messaging:id/compose_message_text")).sendKeys(strOptInNumber); // 2026-12-21 replaced: compose_message_text lookup via SMS_FindComposeField
+	        SMS_FindComposeField(smsdriver).sendKeys(strOptInNumber);
 	        try {Thread.sleep(1000);}catch (Exception e) {}
 	        smsdriver.findElement(By.xpath("//android.view.View[@resource-id=\"Compose:Draft:Send\"]/android.widget.Button")).click();
 	        try {Thread.sleep(1000);}catch (Exception e) {}
@@ -880,7 +888,9 @@ public class Android_Lot_TestCases
 	    try {Thread.sleep(500);}catch (Exception e) {}
 	    smsdriver.findElement(By.xpath("//android.view.View[@resource-id=\"MIRROR_EXTENDED_FAB_UI\"]/android.view.View/android.widget.Button")).click();
 	    try {Thread.sleep(500);}catch (Exception e) {}
-	    smsdriver.findElement(By.id("com.google.android.apps.messaging:id/compose_message_text")).sendKeys("1717");
+	    // 2026-12-21 Messages compose field fallback (newer Google Messages Compose UI)
+	    // smsdriver.findElement(By.id("com.google.android.apps.messaging:id/compose_message_text")).sendKeys("1717"); // 2026-12-21 replaced: compose_message_text lookup via SMS_FindComposeField
+	    SMS_FindComposeField(smsdriver).sendKeys("1717");
 	    try {Thread.sleep(500);}catch (Exception e) {}
 	    smsdriver.findElement(By.xpath("//android.view.View[@resource-id=\"Compose:Draft:Send\"]/android.widget.Button")).click();
 	    try {Thread.sleep(5000);}catch (Exception e) {}
@@ -888,7 +898,9 @@ public class Android_Lot_TestCases
 	    if(strMessage.contains("opt-in"))
 	    {
 	        String strOptInNumber = strMessage.replaceAll("\\D+", "");  // removes everything that's not a digit
-	        smsdriver.findElement(By.id("com.google.android.apps.messaging:id/compose_message_text")).sendKeys(strOptInNumber);
+	        // 2026-12-21 Messages compose field fallback (newer Google Messages Compose UI)
+	        // smsdriver.findElement(By.id("com.google.android.apps.messaging:id/compose_message_text")).sendKeys(strOptInNumber); // 2026-12-21 replaced: compose_message_text lookup via SMS_FindComposeField
+	        SMS_FindComposeField(smsdriver).sendKeys(strOptInNumber);
 	        try {Thread.sleep(1000);}catch (Exception e) {}
 	        smsdriver.findElement(By.xpath("//android.view.View[@resource-id=\"Compose:Draft:Send\"]/android.widget.Button")).click();
 	        try {Thread.sleep(1000);}catch (Exception e) {}
@@ -1106,6 +1118,8 @@ public class Android_Lot_TestCases
 		String strLotExitId = objDictionary.get("strLotExitId");
 		//Exit Lot
 		clsHttpConnections.CURL_ExitLot(objDictionary,strLicensePlateNumber, "MN",strLotExitId,"False");
+		//Deenroll Concierge
+		clsCommonWeb.SENTRYLINK_ConciergeDeenroll(objDictionary);
 		//Delete Active Permits
 		clsHttpConnections.JsonDeleteAllActivePermits(objDictionary,"");
 		//Remove all License Plate
@@ -1140,7 +1154,9 @@ public class Android_Lot_TestCases
 	    try {Thread.sleep(500);}catch (Exception e) {}
 	    smsdriver.findElement(By.xpath("//android.view.View[@resource-id=\"MIRROR_EXTENDED_FAB_UI\"]/android.view.View/android.widget.Button")).click();
 	    try {Thread.sleep(500);}catch (Exception e) {}
-	    smsdriver.findElement(By.id("com.google.android.apps.messaging:id/compose_message_text")).sendKeys("1717");
+	    // 2026-12-21 Messages compose field fallback (newer Google Messages Compose UI)
+	    // smsdriver.findElement(By.id("com.google.android.apps.messaging:id/compose_message_text")).sendKeys("1717"); // 2026-12-21 replaced: compose_message_text lookup via SMS_FindComposeField
+	    SMS_FindComposeField(smsdriver).sendKeys("1717");
 	    try {Thread.sleep(500);}catch (Exception e) {}
 	    smsdriver.findElement(By.xpath("//android.view.View[@resource-id=\"Compose:Draft:Send\"]/android.widget.Button")).click();
 	    try {Thread.sleep(5000);}catch (Exception e) {}
@@ -1148,7 +1164,9 @@ public class Android_Lot_TestCases
 	    if(strMessage.contains("opt-in"))
 	    {
 	        String strOptInNumber = strMessage.replaceAll("\\D+", "");  // removes everything that's not a digit
-	        smsdriver.findElement(By.id("com.google.android.apps.messaging:id/compose_message_text")).sendKeys(strOptInNumber);
+	        // 2026-12-21 Messages compose field fallback (newer Google Messages Compose UI)
+	        // smsdriver.findElement(By.id("com.google.android.apps.messaging:id/compose_message_text")).sendKeys(strOptInNumber); // 2026-12-21 replaced: compose_message_text lookup via SMS_FindComposeField
+	        SMS_FindComposeField(smsdriver).sendKeys(strOptInNumber);
 	        try {Thread.sleep(1000);}catch (Exception e) {}
 	        smsdriver.findElement(By.xpath("//android.view.View[@resource-id=\"Compose:Draft:Send\"]/android.widget.Button")).click();
 	        try {Thread.sleep(1000);}catch (Exception e) {}
@@ -1313,7 +1331,9 @@ public class Android_Lot_TestCases
 	    try {Thread.sleep(500);}catch (Exception e) {}
 	    smsdriver.findElement(By.xpath("//android.view.View[@resource-id=\"MIRROR_EXTENDED_FAB_UI\"]/android.view.View/android.widget.Button")).click();
 	    try {Thread.sleep(500);}catch (Exception e) {}
-	    smsdriver.findElement(By.id("com.google.android.apps.messaging:id/compose_message_text")).sendKeys("1717");
+	    // 2026-12-21 Messages compose field fallback (newer Google Messages Compose UI)
+	    // smsdriver.findElement(By.id("com.google.android.apps.messaging:id/compose_message_text")).sendKeys("1717"); // 2026-12-21 replaced: compose_message_text lookup via SMS_FindComposeField
+	    SMS_FindComposeField(smsdriver).sendKeys("1717");
 	    try {Thread.sleep(500);}catch (Exception e) {}
 	    smsdriver.findElement(By.xpath("//android.view.View[@resource-id=\"Compose:Draft:Send\"]/android.widget.Button")).click();
 	    try {Thread.sleep(5000);}catch (Exception e) {}
@@ -1321,7 +1341,9 @@ public class Android_Lot_TestCases
 	    if(strMessage.contains("opt-in"))
 	    {
 	        String strOptInNumber = strMessage.replaceAll("\\D+", "");  // removes everything that's not a digit
-	        smsdriver.findElement(By.id("com.google.android.apps.messaging:id/compose_message_text")).sendKeys(strOptInNumber);
+	        // 2026-12-21 Messages compose field fallback (newer Google Messages Compose UI)
+	        // smsdriver.findElement(By.id("com.google.android.apps.messaging:id/compose_message_text")).sendKeys(strOptInNumber); // 2026-12-21 replaced: compose_message_text lookup via SMS_FindComposeField
+	        SMS_FindComposeField(smsdriver).sendKeys(strOptInNumber);
 	        try {Thread.sleep(1000);}catch (Exception e) {}
 	        smsdriver.findElement(By.xpath("//android.view.View[@resource-id=\"Compose:Draft:Send\"]/android.widget.Button")).click();
 	        try {Thread.sleep(1000);}catch (Exception e) {}
@@ -8574,4 +8596,25 @@ public class Android_Lot_TestCases
 	    }
 	    return "";
 	}
+	// 2026-12-21 Find the Google Messages compose field: compose_message_text (older versions), then Compose:Draft:Text, then EditText hint
+	private WebElement SMS_FindComposeField(AndroidDriver smsdriver)
+	{
+		By[] locators = new By[] {
+			By.id("com.google.android.apps.messaging:id/compose_message_text"),
+			By.xpath("//android.widget.EditText[@resource-id='Compose:Draft:Text' or ancestor::*[@resource-id='Compose:Draft:Text']]"),
+			By.xpath("//android.widget.EditText[@text='Text message' or @text='RCS message' or @text='Add text']")
+		};
+		long end = System.currentTimeMillis() + 15000;
+		do
+		{
+			for (By by : locators)
+			{
+				List<WebElement> els = smsdriver.findElements(by);
+				if (!els.isEmpty()) return els.get(0);
+			}
+			try { Thread.sleep(500); } catch (Exception e) {}
+		} while (System.currentTimeMillis() < end);
+		throw new org.openqa.selenium.NoSuchElementException("SMS compose field not found (compose_message_text / Compose:Draft:Text / hint)");
+	}
+
 }
