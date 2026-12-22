@@ -3199,6 +3199,7 @@ public class IOS_TestCases_Flutter
 		//Click Accept
  		clsCommonMobile.ClickButton(objDictionary, iosDriver, "User Agreement", "Accept",1);
  		clsCommonMobile.ClickLink(objDictionary, iosDriver, "Log in", "Forgot password", 1);
+ 		if (strGmailUserName.equals("isentryquality@gmail.com")) {strGmailUserName = "isentryquality2@gmail.com";}
  		clsCommonMobile.PopulateAction(objDictionary, iosDriver, "Forgot Password", "Populate Email Id", "{T} Email", strGmailUserName);
  		clsCommonMobile.ClickButton(objDictionary, iosDriver, "Forgot Password", "Send Reset Instructions", 1);
  		String strSnackbarText = objDictionary.get("strSnackbarText");

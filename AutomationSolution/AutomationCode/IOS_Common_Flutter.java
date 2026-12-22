@@ -11242,13 +11242,14 @@ public class IOS_Common_Flutter
 						//intExpectedMeterMinutesFirst = RateBlockPlanner.roundedMinutesUntil(dtFreeStartCap, dtNowFreeCap);
 						//strEndTime = RateBlockPlanner.formatSessionTime(dtFreeStartCap);
 						//Reporter.log("Free start caps the session: expected End Time "+strEndTime+" (= free start "+dtFreeStartCap.format(RateBlockPlanner.DATE_TIME)+"; meter ends at payment + minutes to free start rounded up), expected meter time "+intExpectedMeterMinutesFirst+" min (rounded, until free start)");
-						if(dtFreeStartCap.isAfter(dtPurchase.plusMinutes(Integer.parseInt(strMeterIncrementTime))))
-						{
-							intExpectedMeterMinutesFirst = Integer.parseInt(strMeterIncrementTime);
-							strEndTime = RateBlockPlanner.formatSessionTime(dtPurchase.plusMinutes(Integer.parseInt(strMeterIncrementTime)));
-							Reporter.log("Free start ("+dtFreeStartCap.format(RateBlockPlanner.DATE_TIME)+") is after purchase + increment: meter grants the increment and drops the FTFP; expected End Time "+strEndTime+", expected meter time "+intExpectedMeterMinutesFirst+" min");
-						}
-						else
+						// 2026-12-22 A2083F (I3083F/I3084F): when free start caps the session, the meter adds the FTFP only up to free start; always use the free start (former else branch) below
+						// if(dtFreeStartCap.isAfter(dtPurchase.plusMinutes(Integer.parseInt(strMeterIncrementTime))))
+						// {
+							// intExpectedMeterMinutesFirst = Integer.parseInt(strMeterIncrementTime);
+							// strEndTime = RateBlockPlanner.formatSessionTime(dtPurchase.plusMinutes(Integer.parseInt(strMeterIncrementTime)));
+							// Reporter.log("Free start ("+dtFreeStartCap.format(RateBlockPlanner.DATE_TIME)+") is after purchase + increment: meter grants the increment and drops the FTFP; expected End Time "+strEndTime+", expected meter time "+intExpectedMeterMinutesFirst+" min");
+						// }
+						// else
 						{
 							intExpectedMeterMinutesFirst = RateBlockPlanner.roundedMinutesUntil(dtFreeStartCap, dtNowFreeCap);
 							strEndTime = RateBlockPlanner.formatSessionTime(dtFreeStartCap);
