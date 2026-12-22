@@ -18811,8 +18811,11 @@ public class CommonWeb {
 				switch (strRadiobuttonName)
 				{
 					case "Approve Violation":
-						try {return driver.findElement(By.xpath("//input[contains(@id,'approved_true')]"));}
-						catch(Exception e){return null;}
+					    try {
+					        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+					        return wait.until(ExpectedConditions.elementToBeClickable(By.xpath("//label[contains(.,'Approve Violation')]/input[@type='radio']")));
+					    } 
+					    catch (Exception e) {return null;}
 					case "Reject Violation":
 						try {return driver.findElement(By.xpath("//input[contains(@id,'approved_false')]"));}
 						catch(Exception e){return null;}

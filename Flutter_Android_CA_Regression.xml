@@ -5,15 +5,14 @@
 	    <parameter name="strAppiumPort" value="5555"></parameter>
 	    <parameter name="strDeviceAppiumPort" value="4723"></parameter>
 	    <!--QA Environment-->
-<!-- 	    <parameter name="strMobileAPK" value="SentryMobile-Quality-10.0.500.apk"></parameter> -->
-<!--      	<parameter name="strDeviceId" value="5591-5592"></parameter> -->
+	    <parameter name="strMobileAPK" value="FusionAIMobile-Quality-1.0.3.apk"></parameter>
+     	<parameter name="strDeviceId" value="5591-5592"></parameter>
      	<!--SG Environment-->
-     	<parameter name="strMobileAPK" value="FusionAIMobile-Staging-1.0.2.apk"></parameter>
-<!--      	<parameter name="strMobileAPK" value="SENTRYMOBILE-Staging-10.0.500.apk"></parameter> -->
-     	<parameter name="strDeviceId" value="9010-9011"></parameter>
+<!--      	<parameter name="strMobileAPK" value="FusionAIMobile-Staging-1.0.3.apk"></parameter> -->
+<!--      	<parameter name="strDeviceId" value="9010-9011"></parameter> -->
      	<!--Android Device ID-->
 <!--        	<parameter name="strAndroidUdid" value="R5CT71MQ5YT"></parameter> -->
-       	<parameter name="strAndroidUdid" value="R5CT71MQ5YT"></parameter>
+       	<parameter name="strAndroidUdid" value="R5CT71MQ2MM"></parameter>
 	  	<parameter name="strRemotePath" value="http://localhost:4723"></parameter>
 	   	<classes>
 	   	<class name="AutomationCode.Android_TestCases_Flutter">
@@ -72,7 +71,7 @@
 <!--  					<include name="A2053F_FTFP10_PS1_CCP1_PRT_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
 <!--  					<include name="A2054F_FTFP10_PS1_MP1_CCP1_ES1_VPSH_VICAE_VIAC"></include> -->
 <!--  					<include name="A2055F_FTFP10_PS1_MP1_PRT_CCP1_ES1_VPSH_VICAE_VIAC"></include> -->
- <!--  					<include name="A2056F_FTFP10_MP1_PS1_ES1_VPSH_VICAE_VIAC"></include> -->
+<!--   					<include name="A2056F_FTFP10_MP1_PS1_ES1_VPSH_VICAE_VIAC"></include> -->
 <!--  					<include name="A2057F_VM_FTFP10_MP1_PS1_ES1_VPSH_VICAE_VIAC"></include> -->
 <!--  					<include name="A2058F_GPSOFF_PS1_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
 <!--  					<include name="A2059F_GPSOFF_RegisterUser_EnableGPSDialogNo"></include> -->
@@ -167,7 +166,7 @@
 <!--  					<include name="A2144F_FTFP10_TUOFF_UON_PS1_GPV1_RV_wm_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
 <!--  					<include name="A2145F_FTFP10_TUOFF_UON_PS1_GPV1_RV_wom_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
 <!--  					<include name="A2146F_FTFP10_TUOFF_UON_PS1_GPV1_RV_RES_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
-<!--  					<include name="A2147F_FTFP10_TUOFF_UON_PS1_GPV1_RV_RES_wm_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
+ 					<include name="A2147F_FTFP10_TUOFF_UON_PS1_GPV1_RV_RES_wm_LP_MP1_ES1_VPSH_VICAE_VIAC"></include>
 <!--  					<include name="A2148F_FTFP10_TUOFF_UON_PS1_GPV1_RV_RES_wom_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
 <!--  					<include name="A2149F_FTFP10_TUOFF_UON_PS1_GPV1_RV_RES_IP_wo_LP_MP1_ES1_VPSH_VICAE_VIAC"></include> -->
 <!--  					<include name="A2150F_FTFP0_TUOFF_UON_GPV1_MP1_LMV1_MP1_VMPSIV_ES1_VPSH_VICAE_VIAC"></include> -->
@@ -177,41 +176,41 @@
 <!--   		   			<include name="A2159F_SENTRYMOBILE_PS1_EC1_NSAC_NSTU"></include> -->
 <!--  		   			<include name="A2160F_SENTRYMOBILE_PS1_EC1_NSAU_NSTC"></include> -->
 <!--  					<include name="A2161F_SENTRYMOBILE_PS1_EC1_NSAU_NSTC"></include> -->
-<!--  					<include name="A2199F_RSVN_MPRSISR"></include> -->
-<!--  					<include name="A2200F_RSVN_PSWVLP_VMT_ES1_VPSH"></include> -->
-<!--  					<include name="A2201F_RSVN_PSWILP_MPRSISR_ES1_VPSH"></include> -->
-<!--  					<include name="A2202F_RSVN_FTRSVN_PSWL_MPRSIIFPGIRP"></include> -->
-<!--  					<include name="A2203F_RSVN_FTRSVN_PSWL_WFTE_VMTAP_VPS_VPSH"></include> -->
-<!--  					<include name="A2301F_CS_PSWL_VMT_VPSH"></include> -->
-<!--  					<include name="A2302F_CS_PS1_GPV1_ALPTPS_VMT_VPSH"></include> -->
-<!--  					<include name="A2302F_A_CS_TU_PS1_GPV1_ALPTPS_VMT_VPSH"></include> -->
-<!--   					<include name="A2303F_CS_PS1_GPV1_WFFACTNVT_ALPTPS_VMT_VPSH"></include> -->
-<!--   					<include name="A2304F_CS_PSWL_MP1_W4_VMT_VPSH"></include> -->
-<!-- 					<include name="A2305F_HDCP_FTFP0_MP1_VMT_ES1_VPSH_VIAC"></include> -->
-<!--   					<include name="A2306F_CS_PSWL_MP1_PMT_LMV_AV_VPSH"></include> -->
-<!--   					<include name="A2307F_CS_FADCT_PSWL_WGE_EAV"></include> -->
-<!--   					<include name="A2308F_CS_FADCT_PSWL_WGE_EAV_mobilePaymentBlocked"></include> -->
-<!--  					<include name="A4002F_PaymentTest_GooglePay"></include> -->
-<!--   					<include name="A4003F_PaymentTest_GooglePay_MaxTime"></include> -->
-<!--  					<include name="A4004F_PaymentTest_CreditOrDebitCard"></include> -->
-<!--  					<include name="A4005F_PaymentTest_CreditOrDebitCard_MaxTime"></include> -->
-<!-- 		   			<include name="A5204F_NoInternet_ColdStartLoginKillRelaunchRestore"></include> -->
-<!-- 		   			<include name="A5205F_NetworkToggle_MidSessionCache"></include> -->
-<!-- 		   			<include name="A5205F_NetworkToggle_MidSessionCache_Payment"></include> -->
-<!-- 		   			<include name="A5206F_LowBattery_BatterySaver"></include> -->
-<!-- 		   			<include name="A5207F_Background_ForceStop_SessionState"></include> -->
-<!-- 		   			<include name="A5208F_CorruptedApplicationCache"></include> -->
-<!-- 		   			<include name="A5209F_LocationServicesOff_DegradeThenEnable"></include> -->
-<!-- 		   			<include name="A5210F_PermissionDenied_LocationAndCamera"></include> -->
-<!-- 		   			<include name="A5211F_NotificationInterruption_MidSession"></include> -->
-<!-- 		   			<include name="A5212F_GpsToggle_DuringPark"></include> -->
-<!-- 		   			<include name="A5213F_ExcessiveInput_LoginEmail"></include> -->
-<!-- 		   			<include name="A5214F_InjectionAsPlainText_Login"></include> -->
-<!-- 		   			<include name="A5215F_LowStorage_DeviceStorageLow"></include> -->
-<!-- 		   			<include name="A5216F_BiometricPrompt_CancelFallback"></include> -->
-<!-- 		   			<include name="A5217F_HttpProxyBlackhole_ApiTimeout"></include> -->
-<!-- 		   			<include name="A5218F_PrivateDnsInvalid_ApiFailure"></include> -->
-<!-- 		   			<include name="A5219F_HttpProxy_ParkThenRestoreRetry"></include> -->
+ 					<include name="A2199F_RSVN_MPRSISR"></include>
+ 					<include name="A2200F_RSVN_PSWVLP_VMT_ES1_VPSH"></include>
+ 					<include name="A2201F_RSVN_PSWILP_MPRSISR_ES1_VPSH"></include>
+ 					<include name="A2202F_RSVN_FTRSVN_PSWL_MPRSIIFPGIRP"></include>
+ 					<include name="A2203F_RSVN_FTRSVN_PSWL_WFTE_VMTAP_VPS_VPSH"></include>
+ 					<include name="A2301F_CS_PSWL_VMT_VPSH"></include>
+ 					<include name="A2302F_CS_PS1_GPV1_ALPTPS_VMT_VPSH"></include>
+ 					<include name="A2302F_A_CS_TU_PS1_GPV1_ALPTPS_VMT_VPSH"></include>
+  					<include name="A2303F_CS_PS1_GPV1_WFFACTNVT_ALPTPS_VMT_VPSH"></include>
+  					<include name="A2304F_CS_PSWL_MP1_W4_VMT_VPSH"></include>
+					<include name="A2305F_HDCP_FTFP0_MP1_VMT_ES1_VPSH_VIAC"></include>
+  					<include name="A2306F_CS_PSWL_MP1_PMT_LMV_AV_VPSH"></include>
+  					<include name="A2307F_CS_FADCT_PSWL_WGE_EAV"></include>
+  					<include name="A2308F_CS_FADCT_PSWL_WGE_EAV_mobilePaymentBlocked"></include>
+ 					<include name="A4002F_PaymentTest_GooglePay"></include>
+  					<include name="A4003F_PaymentTest_GooglePay_MaxTime"></include>
+ 					<include name="A4004F_PaymentTest_CreditOrDebitCard"></include>
+ 					<include name="A4005F_PaymentTest_CreditOrDebitCard_MaxTime"></include>
+		   			<include name="A5204F_NoInternet_ColdStartLoginKillRelaunchRestore"></include>
+		   			<include name="A5205F_NetworkToggle_MidSessionCache"></include>
+		   			<include name="A5205F_NetworkToggle_MidSessionCache_Payment"></include>
+		   			<include name="A5206F_LowBattery_BatterySaver"></include>
+		   			<include name="A5207F_Background_ForceStop_SessionState"></include>
+		   			<include name="A5208F_CorruptedApplicationCache"></include>
+		   			<include name="A5209F_LocationServicesOff_DegradeThenEnable"></include>
+		   			<include name="A5210F_PermissionDenied_LocationAndCamera"></include>
+		   			<include name="A5211F_NotificationInterruption_MidSession"></include>
+		   			<include name="A5212F_GpsToggle_DuringPark"></include>
+		   			<include name="A5213F_ExcessiveInput_LoginEmail"></include>
+		   			<include name="A5214F_InjectionAsPlainText_Login"></include>
+		   			<include name="A5215F_LowStorage_DeviceStorageLow"></include>
+		   			<include name="A5216F_BiometricPrompt_CancelFallback"></include>
+		   			<include name="A5217F_HttpProxyBlackhole_ApiTimeout"></include>
+		   			<include name="A5218F_PrivateDnsInvalid_ApiFailure"></include>
+		   			<include name="A5219F_HttpProxy_ParkThenRestoreRetry"></include>
 
 
 <!--  					<include name="A4008F_PaymentTest_CreditOrDebitCard_Refund"></include> -->
